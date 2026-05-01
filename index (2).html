@@ -1,0 +1,4346 @@
+<!DOCTYPE html>
+<html lang="fr-BE">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RDV Master — Réductions de valeur · 6e Compta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN SYSTEM — DARK ARCADE / GAMING ÉDUCATIF
+   ============================================================ */
+:root {
+  --bg: #0b0d14;
+  --bg2: #131725;
+  --bg3: #1a1f33;
+  --card: #1c2138;
+  --accent: #22d68a;
+  --accent2: #1ab774;
+  --orange: #ff8a3d;
+  --gold: #ffd166;
+  --purple: #9b6bff;
+  --red: #ff4060;
+  --text: #eef0f7;
+  --text2: #9aa3b8;
+  --text3: #5d6580;
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.16);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --success: #22d68a;
+  --error: #ff4060;
+  --warning: #ff8a3d;
+  --shadow: 0 10px 30px rgba(0,0,0,0.35);
+  --glow-accent: 0 0 24px rgba(34,214,138,0.25);
+  --glow-orange: 0 0 24px rgba(255,138,61,0.25);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: 'Outfit', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body {
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(34,214,138,0.06), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(255,138,61,0.05), transparent 60%),
+    radial-gradient(800px 400px at 50% 110%, rgba(155,107,255,0.06), transparent 60%),
+    var(--bg);
+  min-height: 100vh;
+  padding-bottom: 60px;
+}
+
+button { font-family: inherit; }
+input, select, textarea { font-family: inherit; }
+
+/* ============================================================
+   APP CONTAINER & HEADER
+   ============================================================ */
+.app {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  background: linear-gradient(180deg, rgba(28,33,56,0.9), rgba(19,23,37,0.7));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 22px;
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 8px;
+  z-index: 50;
+  box-shadow: var(--shadow);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-logo {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+  box-shadow: var(--glow-accent);
+  flex-shrink: 0;
+}
+
+.brand-text { display: flex; flex-direction: column; min-width: 0; }
+.brand-title {
+  font-weight: 800; font-size: 1.1rem;
+  letter-spacing: 0.3px;
+  background: linear-gradient(90deg, var(--accent), #b6ffd9);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  white-space: nowrap;
+}
+.brand-sub {
+  font-size: 0.74rem; color: var(--text3);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.header-stats {
+  display: flex; align-items: center; gap: 10px;
+  flex-wrap: wrap; justify-content: flex-end;
+}
+
+.stat-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.stat-pill .lbl { color: var(--text2); font-weight: 500; font-size: 0.75rem; }
+.stat-pill .val { font-weight: 800; }
+.stat-pill.score .val { color: var(--accent); }
+.stat-pill.streak .val { color: var(--orange); }
+
+#globalTimer {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--text2);
+}
+
+/* ============================================================
+   PROGRESS BAR
+   ============================================================ */
+.progress-wrap {
+  margin-bottom: 22px;
+  padding: 12px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.progress-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  color: var(--text2);
+}
+.progress-row b { color: var(--text); font-weight: 700; }
+.progress-bar {
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #6effc0, var(--accent));
+  background-size: 200% 100%;
+  border-radius: 999px;
+  transition: width 0.5s cubic-bezier(.2,.8,.2,1);
+  animation: progGlow 3s ease-in-out infinite;
+  box-shadow: 0 0 10px rgba(34,214,138,0.5);
+}
+@keyframes progGlow {
+  0%,100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* ============================================================
+   SCREENS (HOME / HUB / EXERCICE / FINAL)
+   ============================================================ */
+.screen { display: none; animation: fadeUp 0.45s ease-out; }
+.screen.active { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+
+/* ===== HOME ===== */
+.home-hero {
+  text-align: center;
+  padding: 30px 22px 26px;
+  background: linear-gradient(180deg, rgba(28,33,56,0.95), rgba(19,23,37,0.85));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.home-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(400px 200px at 20% 0%, rgba(34,214,138,0.12), transparent 70%),
+    radial-gradient(300px 200px at 80% 100%, rgba(255,138,61,0.10), transparent 70%);
+  pointer-events: none;
+}
+.home-hero > * { position: relative; z-index: 1; }
+.home-emoji {
+  font-size: 3rem; margin-bottom: 8px;
+  display: inline-block;
+  animation: floaty 4s ease-in-out infinite;
+}
+@keyframes floaty {
+  0%,100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+.home-title {
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  background: linear-gradient(90deg, #fff, var(--accent), var(--gold));
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  margin-bottom: 6px;
+}
+.home-tagline {
+  color: var(--text2); font-size: 0.95rem;
+  max-width: 540px; margin: 0 auto 18px;
+}
+.home-meta {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px;
+  background: rgba(34,214,138,0.08);
+  border: 1px solid rgba(34,214,138,0.25);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.04);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-decoration: none;
+}
+.btn:hover { background: rgba(255,255,255,0.08); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #0a1310;
+  border: none;
+  box-shadow: var(--glow-accent), 0 6px 20px rgba(34,214,138,0.25);
+}
+.btn-primary:hover { background: linear-gradient(135deg, #2ee297, var(--accent)); transform: translateY(-2px); }
+.btn-orange {
+  background: linear-gradient(135deg, var(--orange), #ff6f1a);
+  color: #1a0d05;
+  border: none;
+}
+.btn-outline-accent {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+.btn-outline-accent:hover { background: rgba(34,214,138,0.1); }
+.btn-outline-orange {
+  background: transparent;
+  border: 1px solid var(--orange);
+  color: var(--orange);
+}
+.btn-outline-orange:hover { background: rgba(255,138,61,0.1); }
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text2);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--border-strong); }
+.btn-lg { padding: 14px 28px; font-size: 1rem; }
+
+.btn-row {
+  display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+  margin-top: 12px;
+}
+
+.user-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(34,214,138,0.08);
+  border: 1px solid rgba(34,214,138,0.2);
+  font-size: 0.82rem;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.user-pill .classe {
+  color: var(--orange);
+  padding-left: 8px;
+  border-left: 1px solid rgba(255,255,255,0.1);
+  margin-left: 4px;
+}
+
+/* ===== HUB / SÉLECTION DES NIVEAUX ===== */
+.hub-title {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.hub-subtitle {
+  text-align: center;
+  color: var(--text2);
+  font-size: 0.9rem;
+  margin-bottom: 22px;
+}
+.levels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.level-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+.level-card:hover:not(.locked) {
+  border-color: var(--accent);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.4), 0 0 24px rgba(34,214,138,0.15);
+}
+.level-card.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
+.level-card.completed {
+  border-color: rgba(34,214,138,0.4);
+  background: linear-gradient(180deg, rgba(34,214,138,0.06), var(--card));
+}
+.level-card .lvl-num {
+  position: absolute; top: 12px; right: 14px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--text3);
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.level-card .lvl-icon {
+  font-size: 2rem; margin-bottom: 8px;
+}
+.level-card .lvl-title {
+  font-weight: 800; font-size: 1.05rem;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+.level-card .lvl-desc {
+  font-size: 0.82rem;
+  color: var(--text2);
+  margin-bottom: 12px;
+  min-height: 2.4em;
+  line-height: 1.4;
+}
+.level-card .lvl-meta {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.74rem;
+  color: var(--text3);
+}
+.level-card .stars {
+  font-size: 0.95rem;
+  letter-spacing: 1px;
+  color: var(--gold);
+}
+.level-card .lock-icon {
+  position: absolute; bottom: 12px; right: 14px;
+  font-size: 1rem;
+  color: var(--text3);
+}
+
+/* ===== EXERCICE ===== */
+.exo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.exo-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.exo-back:hover { color: var(--text); background: rgba(255,255,255,0.08); }
+
+.exo-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+  display: flex; align-items: center; gap: 10px;
+}
+.exo-title .num {
+  font-family: 'Space Mono', monospace;
+  background: rgba(34,214,138,0.1);
+  border: 1px solid rgba(34,214,138,0.3);
+  color: var(--accent);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.exo-subtitle {
+  color: var(--text2);
+  font-size: 0.9rem;
+  margin-bottom: 16px;
+}
+
+.theory-box {
+  background: linear-gradient(180deg, rgba(155,107,255,0.06), rgba(34,214,138,0.04));
+  border: 1px solid rgba(155,107,255,0.2);
+  border-left: 3px solid var(--purple);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+.theory-box h3 {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--purple);
+  margin-bottom: 8px;
+  font-weight: 800;
+  display: flex; align-items: center; gap: 8px;
+}
+.theory-box b, .theory-box strong { color: var(--accent); font-weight: 700; }
+.theory-box ul { margin: 8px 0 4px 18px; }
+.theory-box li { margin-bottom: 4px; }
+.theory-box .formula {
+  display: inline-block;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 10px;
+  margin: 2px 4px 2px 0;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--gold);
+}
+
+/* Question wrapper */
+.question {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 14px;
+  animation: fadeUp 0.4s ease-out;
+}
+.q-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 0.78rem;
+  color: var(--text3);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.q-points {
+  background: rgba(255,209,102,0.1);
+  border: 1px solid rgba(255,209,102,0.3);
+  color: var(--gold);
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.q-prompt {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+.q-prompt b { color: var(--accent); }
+.q-prompt .amount {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+/* ===== QCM / V-F ===== */
+.options { display: flex; flex-direction: column; gap: 8px; }
+.option {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 0.92rem;
+  display: flex; align-items: center; gap: 10px;
+  text-align: left;
+  width: 100%;
+  color: var(--text);
+}
+.option:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(34,214,138,0.06);
+}
+.option:disabled { cursor: default; }
+.option.selected { border-color: var(--accent); background: rgba(34,214,138,0.08); }
+.option.correct {
+  border-color: var(--success);
+  background: rgba(34,214,138,0.15);
+  color: #b6ffd9;
+}
+.option.wrong {
+  border-color: var(--error);
+  background: rgba(255,64,96,0.12);
+  color: #ffb6c1;
+}
+.option .marker {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 700;
+  color: var(--text2);
+  flex-shrink: 0;
+}
+.option.correct .marker { background: var(--success); color: #0a1310; }
+.option.wrong .marker { background: var(--error); color: #fff; }
+
+/* ===== INPUTS NUMÉRIQUES ===== */
+.input-row {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 8px;
+}
+.input-row label {
+  font-size: 0.86rem; color: var(--text2);
+  min-width: 130px;
+}
+.num-input-wrap { position: relative; flex: 1; min-width: 140px; }
+.num-input, .text-input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text);
+  font-size: 0.95rem;
+  outline: none;
+  font-family: 'Space Mono', monospace;
+  transition: border 0.15s;
+}
+.num-input:focus, .text-input:focus { border-color: var(--accent); }
+.num-input.correct { border-color: var(--success); background: rgba(34,214,138,0.06); }
+.num-input.wrong { border-color: var(--error); background: rgba(255,64,96,0.06); }
+.calc-preview {
+  display: none;
+  margin-top: 4px;
+  padding: 6px 10px;
+  background: rgba(255,209,102,0.08);
+  border: 1px solid rgba(255,209,102,0.2);
+  border-radius: 8px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--gold);
+}
+.calc-preview.show { display: block; animation: fadeUp 0.2s ease-out; }
+.suffix-eur {
+  position: absolute;
+  right: 14px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text3);
+  font-size: 0.85rem;
+  font-family: 'Space Mono', monospace;
+  pointer-events: none;
+}
+
+/* ===== ÉCRITURE COMPTABLE TABLE ===== */
+.journal-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg3);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+}
+.journal-table th {
+  background: rgba(155,107,255,0.08);
+  color: var(--purple);
+  padding: 8px 10px;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  text-align: left;
+  font-weight: 700;
+}
+.journal-table th.num-col { text-align: right; }
+.journal-table td {
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+  vertical-align: middle;
+}
+.journal-table td .acct-input,
+.journal-table td .libelle-cell,
+.journal-table td .amount-cell {
+  font-family: 'Space Mono', monospace;
+}
+.journal-table td .libelle-cell { color: var(--text); }
+.journal-table td.row-credit { padding-left: 24px; color: var(--text2); }
+.journal-table td.row-credit::before { content: 'à '; color: var(--text3); font-style: italic; }
+.journal-table .acct-select {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-family: 'Space Mono', monospace;
+  width: 100%;
+  outline: none;
+}
+.journal-table .acct-select:focus { border-color: var(--accent); }
+.journal-table .acct-display {
+  display: inline-block;
+  padding: 3px 8px;
+  background: rgba(34,214,138,0.08);
+  border: 1px solid rgba(34,214,138,0.25);
+  border-radius: 6px;
+  color: var(--accent);
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+}
+
+/* ===== FEEDBACK ===== */
+.feedback {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  border: 1px solid;
+  animation: fadeUp 0.3s ease-out;
+}
+.feedback.hint {
+  background: rgba(255,138,61,0.08);
+  border-color: rgba(255,138,61,0.3);
+  color: #ffd9b8;
+}
+.feedback.hint::before { content: '💡 Indice — '; font-weight: 700; color: var(--orange); }
+.feedback.correct {
+  background: rgba(34,214,138,0.08);
+  border-color: rgba(34,214,138,0.3);
+  color: #b6ffd9;
+}
+.feedback.correct::before { content: '✅ '; }
+.feedback.wrong {
+  background: rgba(255,64,96,0.08);
+  border-color: rgba(255,64,96,0.3);
+  color: #ffb6c1;
+}
+.feedback.wrong::before { content: '👁 Réponse — '; font-weight: 700; }
+.feedback b { color: inherit; font-weight: 700; }
+
+/* ===== CONTROL BUTTONS ===== */
+.q-actions {
+  display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end;
+  margin-top: 14px;
+}
+
+/* ===== BILAN / FINAL ===== */
+.bilan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 18px 0;
+}
+.bilan-cell {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 8px;
+  text-align: center;
+}
+.bilan-cell .icon { font-size: 1.6rem; }
+.bilan-cell .num {
+  font-size: 1.6rem;
+  font-weight: 900;
+  font-family: 'Space Mono', monospace;
+  margin: 4px 0;
+}
+.bilan-cell .lbl {
+  font-size: 0.7rem;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.bilan-cell.green { border-color: rgba(34,214,138,0.3); }
+.bilan-cell.green .num { color: var(--accent); }
+.bilan-cell.orange { border-color: rgba(255,138,61,0.3); }
+.bilan-cell.orange .num { color: var(--orange); }
+.bilan-cell.red { border-color: rgba(255,64,96,0.3); }
+.bilan-cell.red .num { color: var(--error); }
+
+.legend {
+  display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+  margin-bottom: 16px;
+  font-size: 0.78rem;
+  color: var(--text2);
+}
+.legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot.green { background: var(--accent); }
+.dot.orange { background: var(--orange); }
+.dot.red { background: var(--error); }
+
+.medal-display {
+  text-align: center;
+  margin: 22px 0;
+}
+.medal-emoji {
+  font-size: 4rem;
+  display: inline-block;
+  animation: medalPop 0.6s cubic-bezier(.2,.8,.4,1.4);
+}
+@keyframes medalPop {
+  0% { transform: scale(0.3) rotate(-180deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+.grade-badge {
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: 1rem;
+  letter-spacing: 1px;
+  margin: 10px 0;
+}
+.grade-A { background: linear-gradient(135deg, var(--accent), #6effc0); color: #0a1310; box-shadow: var(--glow-accent); }
+.grade-B { background: linear-gradient(135deg, var(--gold), #ffe39c); color: #2d1f00; }
+.grade-C { background: linear-gradient(135deg, var(--orange), #ffb380); color: #1a0d05; }
+.grade-D { background: linear-gradient(135deg, var(--error), #ff7a90); color: #fff; }
+
+.final-grade-msg {
+  font-size: 0.95rem;
+  color: var(--text2);
+  line-height: 1.5;
+  text-align: center;
+  margin-bottom: 16px;
+  max-width: 520px; margin-left: auto; margin-right: auto;
+}
+
+/* Final recap table */
+.recap-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 18px;
+  font-size: 0.86rem;
+}
+.recap-table th, .recap-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.recap-table th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text2);
+  font-weight: 700;
+  background: rgba(255,255,255,0.02);
+}
+.recap-table td:first-child { text-align: left; font-weight: 600; }
+.recap-table .pct-cell { font-family: 'Space Mono', monospace; font-weight: 700; }
+
+/* ============================================================
+   CONFETTIS
+   ============================================================ */
+.confetti-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  pointer-events: none;
+  z-index: 9000;
+}
+
+/* ============================================================
+   MODALS
+   ============================================================ */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  z-index: 10000;
+  background: rgba(0,0,0,0.78);
+  backdrop-filter: blur(8px);
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.show { display: flex; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 26px;
+  width: 95%; max-width: 480px;
+  max-height: 88vh; overflow-y: auto;
+  box-shadow: 0 0 60px rgba(0,0,0,0.6);
+  animation: slideUp 0.3s cubic-bezier(.2,.8,.2,1);
+  position: relative;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.modal-close {
+  position: absolute; top: 10px; right: 14px;
+  background: none; border: none;
+  color: var(--text2);
+  font-size: 1.4rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: all 0.15s;
+}
+.modal-close:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+
+/* ============================================================
+   LOCKED NAV / SEQUENTIAL
+   ============================================================ */
+.locked-msg {
+  background: rgba(255,138,61,0.08);
+  border: 1px solid rgba(255,138,61,0.3);
+  color: var(--orange);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .app { padding: 12px 12px 30px; }
+  .app-header { padding: 12px; }
+  .brand-title { font-size: 1rem; }
+  .brand-sub { font-size: 0.66rem; }
+  .home-hero { padding: 22px 16px 20px; }
+  .levels-grid { grid-template-columns: 1fr; gap: 12px; }
+  .level-card { padding: 14px; }
+  .input-row { flex-direction: column; align-items: stretch; gap: 6px; }
+  .input-row label { min-width: 0; }
+  .journal-table { font-size: 0.78rem; }
+  .journal-table th, .journal-table td { padding: 6px 6px; }
+  .bilan-grid { gap: 8px; }
+  .bilan-cell .num { font-size: 1.3rem; }
+  .stat-pill { font-size: 0.74rem; padding: 5px 10px; }
+}
+@media (max-width: 480px) {
+  .home-emoji { font-size: 2.4rem; }
+  .home-title { font-size: 1.4rem; }
+  .home-tagline { font-size: 0.85rem; }
+  .exo-title { font-size: 1.1rem; }
+  .btn { padding: 10px 16px; font-size: 0.88rem; }
+  .btn-lg { padding: 12px 20px; font-size: 0.92rem; }
+  .modal-box { padding: 20px 16px; }
+  .header-stats { width: 100%; justify-content: space-between; }
+}
+
+/* Pulse for unlocked next level */
+@keyframes pulseGlow {
+  0%,100% { box-shadow: 0 0 0 0 rgba(34,214,138,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(34,214,138,0); }
+}
+.level-card.next-up:not(.completed) {
+  animation: pulseGlow 2s ease-in-out infinite;
+  border-color: var(--accent);
+}
+
+/* utility */
+.text-mono { font-family: 'Space Mono', monospace; }
+.text-accent { color: var(--accent); }
+.text-orange { color: var(--orange); }
+.text-gold { color: var(--gold); }
+.text-error { color: var(--error); }
+.mb-12 { margin-bottom: 12px; }
+.mb-18 { margin-bottom: 18px; }
+.mt-16 { margin-top: 16px; }
+.center { text-align: center; }
+
+/* small inline note */
+.note-inline {
+  display: inline-block;
+  background: rgba(255,255,255,0.04);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  color: var(--text2);
+  font-family: 'Space Mono', monospace;
+}
+
+/* ============================================================
+   STEPPER (6 ÉTAPES — Niveaux 6 & 7)
+   ============================================================ */
+.stepper {
+  background: linear-gradient(180deg, rgba(155,107,255,0.05), rgba(34,214,138,0.03));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 12px;
+  margin-bottom: 14px;
+}
+.stepper-title {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text2);
+  font-weight: 700;
+  margin-bottom: 10px;
+  padding: 0 4px;
+}
+.stepper-title .hint-click {
+  font-size: 0.7rem;
+  color: var(--text3);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.steps-row {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 2px;
+}
+.step-pill {
+  flex: 1 1 0;
+  min-width: 78px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-family: inherit;
+  color: var(--text);
+}
+.step-pill:hover:not(.locked) {
+  border-color: var(--accent);
+  background: rgba(34,214,138,0.06);
+  transform: translateY(-1px);
+}
+.step-pill .step-circle {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800;
+  font-size: 0.82rem;
+  font-family: 'Space Mono', monospace;
+  color: var(--text2);
+  border: 1.5px solid transparent;
+  transition: all 0.2s;
+}
+.step-pill .step-name {
+  font-size: 0.68rem;
+  text-align: center;
+  line-height: 1.15;
+  color: var(--text2);
+  font-weight: 600;
+}
+.step-pill.completed .step-circle {
+  background: var(--accent);
+  color: #0a1310;
+  border-color: var(--accent);
+  box-shadow: 0 0 10px rgba(34,214,138,0.3);
+}
+.step-pill.completed .step-name { color: var(--text); }
+.step-pill.completed { border-color: rgba(34,214,138,0.3); background: rgba(34,214,138,0.04); }
+.step-pill.current {
+  border-color: var(--orange);
+  background: rgba(255,138,61,0.08);
+  box-shadow: var(--glow-orange);
+}
+.step-pill.current .step-circle {
+  background: var(--orange);
+  color: #1a0d05;
+  border-color: var(--orange);
+  animation: pulseOrange 2s ease-in-out infinite;
+}
+@keyframes pulseOrange {
+  0%,100% { box-shadow: 0 0 0 0 rgba(255,138,61,0.5); }
+  50% { box-shadow: 0 0 0 6px rgba(255,138,61,0); }
+}
+.step-pill.current .step-name { color: var(--orange); }
+.step-pill.locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.step-pill.locked:hover { transform: none; border-color: var(--border); background: rgba(255,255,255,0.02); }
+
+/* Step context box (above the question) */
+.step-context {
+  background: linear-gradient(180deg, rgba(255,138,61,0.06), rgba(155,107,255,0.04));
+  border: 1px solid rgba(255,138,61,0.25);
+  border-left: 3px solid var(--orange);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+.step-context h3 {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--orange);
+  margin-bottom: 6px;
+  font-weight: 800;
+  display: flex; align-items: center; gap: 8px;
+}
+.step-context table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 0.84rem;
+}
+.step-context table td, .step-context table th {
+  padding: 5px 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  text-align: left;
+}
+.step-context table th { color: var(--text3); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.5px; }
+.step-context table td.amount {
+  text-align: right;
+  font-family: 'Space Mono', monospace;
+  color: var(--gold);
+  font-weight: 700;
+}
+.step-context b { color: var(--accent); }
+.step-context .formula {
+  display: inline-block;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 8px;
+  margin: 2px 2px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.82rem;
+  color: var(--gold);
+}
+
+/* ============================================================
+   RECAP COLLAPSIBLE — Mes réponses précédentes
+   ============================================================ */
+.recap-box {
+  background: rgba(34,214,138,0.04);
+  border: 1px solid rgba(34,214,138,0.2);
+  border-radius: var(--radius);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.recap-toggle {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  padding: 10px 14px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: left;
+}
+.recap-toggle:hover { background: rgba(34,214,138,0.06); }
+.recap-toggle .arrow { transition: transform 0.2s; color: var(--accent); }
+.recap-box.open .arrow { transform: rotate(90deg); }
+.recap-content {
+  display: none;
+  padding: 0 14px 14px;
+  font-size: 0.86rem;
+  color: var(--text);
+  border-top: 1px solid rgba(34,214,138,0.15);
+}
+.recap-box.open .recap-content { display: block; animation: fadeUp 0.25s ease-out; }
+.recap-content ul {
+  list-style: none;
+  padding: 8px 0 0;
+  margin: 0;
+}
+.recap-content li {
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.recap-content li:last-child { border-bottom: none; }
+.recap-content .q-label {
+  color: var(--text2);
+  font-size: 0.82rem;
+  flex: 1;
+}
+.recap-content .q-value {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+.recap-content .q-value.shown { color: var(--orange); }
+
+/* Step detail modal styling */
+.step-modal-section {
+  margin-bottom: 14px;
+}
+.step-modal-section h4 {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--orange);
+  margin-bottom: 6px;
+  font-weight: 800;
+}
+.step-modal-section p { font-size: 0.9rem; color: var(--text); line-height: 1.5; margin-bottom: 6px; }
+.step-modal-section table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 6px;
+  font-size: 0.84rem;
+}
+.step-modal-section table td, .step-modal-section table th {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.step-modal-section table th {
+  color: var(--text3);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: left;
+}
+.step-modal-section table td.amount {
+  text-align: right;
+  font-family: 'Space Mono', monospace;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* ============================================================
+   ÉNONCÉ PERMANENT (niveaux à étapes)
+   ============================================================ */
+.enonce-box {
+  background: linear-gradient(180deg, rgba(155,107,255,0.08), rgba(34,214,138,0.04));
+  border: 1px solid rgba(155,107,255,0.3);
+  border-left: 3px solid var(--purple);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+.enonce-box h3 {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--purple);
+  margin-bottom: 8px;
+  font-weight: 800;
+  display: flex; align-items: center; gap: 8px;
+}
+.enonce-box b { color: var(--accent); font-weight: 700; }
+.enonce-box .data-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.enonce-box .data-cell {
+  background: rgba(0,0,0,0.25);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.enonce-box .data-cell .lbl {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text3);
+  margin-bottom: 2px;
+}
+.enonce-box .data-cell .val {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  color: var(--gold);
+  font-size: 0.95rem;
+}
+
+/* Step-context allégé : juste titre + consigne, pas de valeurs */
+.step-context.minimal {
+  border-left-color: var(--orange);
+  padding: 12px 16px;
+}
+.step-context.minimal h3 { color: var(--orange); margin-bottom: 4px; }
+.step-context.minimal p { font-size: 0.88rem; color: var(--text); margin: 4px 0; line-height: 1.5; }
+.step-context.minimal .consigne {
+  background: rgba(255,138,61,0.08);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-top: 8px;
+  font-size: 0.86rem;
+  color: var(--text);
+  border: 1px dashed rgba(255,138,61,0.25);
+}
+.step-context.minimal .consigne::before {
+  content: '📝 ';
+  color: var(--orange);
+  font-weight: 700;
+}
+
+/* Step values (mini valeurs trouvées par l'élève dans la modal) */
+.step-modal-found {
+  background: rgba(34,214,138,0.06);
+  border: 1px solid rgba(34,214,138,0.2);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 8px;
+}
+.step-modal-found h5 {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--accent);
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.step-modal-found ul { list-style: none; padding: 0; margin: 0; }
+.step-modal-found li {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-size: 0.84rem;
+}
+.step-modal-found li:last-child { border-bottom: none; }
+.step-modal-found li .lbl { color: var(--text2); }
+.step-modal-found li .val {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* ============================================================
+   JOURNAL-BLANK (écriture finale, comptes à choisir)
+   ============================================================ */
+.jrn-blank-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.jrn-blank-table thead th {
+  background: rgba(155,107,255,0.08);
+  color: var(--purple);
+  padding: 8px 6px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-weight: 700;
+  text-align: center;
+}
+.jrn-blank-table thead th.acct-col { text-align: left; }
+.jrn-blank-table thead th.amount-col { text-align: right; }
+.jrn-blank-table tbody td {
+  padding: 6px;
+  border-top: 1px solid var(--border);
+  vertical-align: middle;
+}
+.jrn-blank-table .side-toggle {
+  display: flex;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.jrn-blank-table .side-toggle button {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text2);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.jrn-blank-table .side-toggle button.active {
+  background: var(--accent);
+  color: #0a1310;
+}
+.jrn-blank-table .side-toggle button:disabled { cursor: default; }
+.jrn-blank-table select.acct-select-blank {
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  border-radius: 6px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.82rem;
+  outline: none;
+}
+.jrn-blank-table select.acct-select-blank:focus { border-color: var(--accent); }
+.jrn-blank-table .blank-amount {
+  width: 100%;
+  text-align: right;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  border-radius: 6px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.86rem;
+  outline: none;
+}
+.jrn-blank-table .blank-amount:focus { border-color: var(--accent); }
+.jrn-blank-table tr.row-correct td { background: rgba(34,214,138,0.06); }
+.jrn-blank-table tr.row-wrong td { background: rgba(255,64,96,0.06); }
+.jrn-blank-table .row-status {
+  width: 24px;
+  text-align: center;
+  font-size: 0.95rem;
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     APP CONTAINER
+     ============================================================ -->
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div class="brand">
+      <div class="brand-logo">📉</div>
+      <div class="brand-text">
+        <div class="brand-title">RDV Master</div>
+        <div class="brand-sub">Réductions de valeur · 6e Compta</div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <span class="stat-pill score"><span class="lbl">Score</span> <span class="val" id="scoreDisplay">0</span></span>
+      <span class="stat-pill streak"><span class="lbl">🔥 Série</span> <span class="val" id="streakDisplay">0</span></span>
+      <span id="globalTimer">⏱️ 00:00</span>
+    </div>
+  </div>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-wrap" id="progressWrap" style="display:none;">
+    <div class="progress-row">
+      <span>Progression — <b id="progressLabel">0/7 niveaux</b></span>
+      <span><b id="progressPct">0%</b></span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- ============================================================
+       SCREEN 1 — HOME
+       ============================================================ -->
+  <div class="screen active" id="screen-home">
+    <div class="home-hero">
+      <div class="home-emoji">📉</div>
+      <h1 class="home-title">Les Réductions de Valeur</h1>
+      <p class="home-tagline">
+        Maîtrise l'enregistrement comptable des dépréciations <b>imprévisibles</b>
+        sur immobilisations, stocks et créances. <b>8 niveaux progressifs</b> &middot;
+        de la théorie au cas complet d'apurement avec TVA.
+      </p>
+      <div class="home-meta">🎯 Programme — 6e Technicien en Comptabilité</div>
+      <div id="userInfoHome" style="display:none;">
+        <div class="user-pill">
+          👤 <span id="userEmailDisplay"></span>
+          <span class="classe">🏫 <span id="userClasseDisplay"></span></span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-lg" onclick="goToHub()">▶ Commencer</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-outline-accent" onclick="openLB('app')">🏆 Classement</button>
+        <button class="btn btn-outline-orange" onclick="openLB('global')">🌍 Général</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:0.85rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">
+        🎓 Au programme
+      </h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;font-size:0.88rem;color:var(--text);">
+        <div>📚 <b>Théorie</b> &mdash; définition &amp; logique</div>
+        <div>🏷️ <b>PCMN</b> &mdash; comptes 6308–6341, 4090, 4114</div>
+        <div>🏗️ <b>Immobilisations</b> &mdash; ex. terrain</div>
+        <div>📦 <b>Stocks</b> &mdash; MP, PF, marchandises</div>
+        <div>👤 <b>Dinelli (N)</b> &mdash; constitution douteuse + RDV</div>
+        <div>💼 <b>Dinelli (N+1)</b> &mdash; apurement, reprise 6341</div>
+        <div>👥 <b>Jourdain (N)</b> &mdash; constitution douteuse + RDV</div>
+        <div>📉 <b>Jourdain (N+1)</b> &mdash; apurement, moins-value 6420</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SCREEN 2 — HUB DES NIVEAUX
+       ============================================================ -->
+  <div class="screen" id="screen-hub">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:8px;">
+      <button class="exo-back" onclick="goToHome()">← Accueil</button>
+      <div class="btn-row" style="margin:0;">
+        <button class="btn btn-outline-accent" onclick="openLB('app')" style="padding:8px 14px;font-size:0.85rem;">🏆 Classement</button>
+        <button class="btn btn-outline-orange" onclick="openLB('global')" style="padding:8px 14px;font-size:0.85rem;">🌍 Général</button>
+      </div>
+    </div>
+    <h2 class="hub-title">🎮 Les 8 niveaux</h2>
+    <p class="hub-subtitle">Complète chaque niveau pour débloquer le suivant. Verrouillage séquentiel actif.</p>
+
+    <div class="levels-grid" id="levelsGrid"></div>
+
+    <div class="center" id="hubFinalAction" style="display:none;">
+      <button class="btn btn-primary btn-lg" onclick="showFinalScreen()">🏁 Voir le bilan final</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SCREEN 3 — EXERCICE EN COURS
+       ============================================================ -->
+  <div class="screen" id="screen-exercise">
+    <div class="exo-header">
+      <button class="exo-back" onclick="goToHub()">← Hub des niveaux</button>
+    </div>
+    <div id="exerciseContent"></div>
+  </div>
+
+  <!-- ============================================================
+       SCREEN 4 — BILAN FINAL
+       ============================================================ -->
+  <div class="screen" id="screen-final">
+    <div class="card">
+      <h2 class="hub-title">🏁 Bilan final</h2>
+      <p class="hub-subtitle">Tu as terminé les 7 niveaux. Voici ton bilan complet.</p>
+
+      <div class="medal-display" id="medalDisplay"></div>
+
+      <div class="legend">
+        <span class="legend-item"><span class="dot green"></span>Du 1er coup</span>
+        <span class="legend-item"><span class="dot orange"></span>Au 2e essai</span>
+        <span class="legend-item"><span class="dot red"></span>Réponse montrée</span>
+      </div>
+
+      <div class="bilan-grid">
+        <div class="bilan-cell green">
+          <div class="icon">✅</div>
+          <div class="num" id="finalGreen">0</div>
+          <div class="lbl">Du 1er coup</div>
+        </div>
+        <div class="bilan-cell orange">
+          <div class="icon">🔄</div>
+          <div class="num" id="finalOrange">0</div>
+          <div class="lbl">Au 2e essai</div>
+        </div>
+        <div class="bilan-cell red">
+          <div class="icon">👁</div>
+          <div class="num" id="finalRed">0</div>
+          <div class="lbl">Montrées</div>
+        </div>
+      </div>
+
+      <div class="final-grade-msg" id="finalGradeMsg"></div>
+
+      <table class="recap-table">
+        <thead>
+          <tr>
+            <th>Niveau</th>
+            <th>Score</th>
+            <th>%</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody id="recapTbody"></tbody>
+      </table>
+
+      <div class="btn-row">
+        <button class="btn btn-outline-accent" onclick="openLB('app')">🏆 Classement</button>
+        <button class="btn btn-outline-orange" onclick="openLB('global')">🌍 Général</button>
+        <button class="btn btn-primary" onclick="restartGame()">🔄 Rejouer</button>
+      </div>
+    </div>
+  </div>
+
+</div> <!-- /.app -->
+
+<!-- ============================================================
+     CONFETTI CANVAS
+     ============================================================ -->
+<canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+<!-- ============================================================
+     MODAL EMAIL
+     ============================================================ -->
+<div id="emailOverlay" class="modal-overlay">
+  <div class="modal-box" style="max-width:420px;text-align:center;">
+    <div style="font-size:2.2rem;margin-bottom:6px;">🎓</div>
+    <h2 style="font-size:1.3rem;margin-bottom:4px;">Identification</h2>
+    <p style="font-size:0.85rem;color:var(--text2);margin-bottom:18px;">
+      Entre ton adresse email scolaire pour commencer.
+    </p>
+    <input type="email" id="emailInput" placeholder="prenom.nom@eleve.istlm.be"
+      class="text-input"
+      style="width:100%;padding:12px 16px;margin-bottom:10px;font-size:1rem;font-family:inherit;"
+      onkeydown="if(event.key==='Enter')validateEmail()">
+    <div id="emailError" style="color:var(--error);font-size:0.82rem;margin-bottom:12px;min-height:1.2em;"></div>
+    <button id="emailBtn" class="btn btn-primary" onclick="validateEmail()" style="width:100%;">
+      ✅ Vérifier et commencer
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL CLASSEMENT
+     ============================================================ -->
+<div id="lbOverlay" class="modal-overlay" onclick="if(event.target===this)closeLB()">
+  <div class="modal-box" style="max-width:600px;">
+    <button class="modal-close" onclick="closeLB()">✕</button>
+    <h2 id="lbTitle" style="font-size:1.15rem;margin-bottom:14px;padding-right:24px;">🏆 Classement</h2>
+    <div style="display:flex;gap:8px;margin-bottom:18px;">
+      <button id="lbTabApp" onclick="switchLBTab('app')"
+        style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#0a1310;font-weight:700;cursor:pointer;font-family:inherit;font-size:0.84rem;">
+        🏆 Cette app
+      </button>
+      <button id="lbTabGlobal" onclick="switchLBTab('global')"
+        style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--orange);background:transparent;color:var(--orange);font-weight:700;cursor:pointer;font-family:inherit;font-size:0.84rem;">
+        🌍 Général
+      </button>
+    </div>
+    <div id="lbContent">
+      <div style="text-align:center;padding:40px;color:var(--text2);">Chargement…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL DÉTAIL D'ÉTAPE
+     ============================================================ -->
+<div id="stepDetailOverlay" class="modal-overlay" onclick="if(event.target===this)closeStepDetail()">
+  <div class="modal-box" style="max-width:560px;">
+    <button class="modal-close" onclick="closeStepDetail()">✕</button>
+    <h2 id="stepDetailTitle" style="font-size:1.1rem;margin-bottom:14px;padding-right:24px;color:var(--orange);">Étape</h2>
+    <div id="stepDetailBody"></div>
+    <div style="text-align:right;margin-top:14px;">
+      <button class="btn btn-ghost" onclick="closeStepDetail()">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   ============================================================
+                        DATA — EXERCICES
+   ============================================================
+   ============================================================ */
+
+const LEVELS = [
+  /* ============================================================
+     NIVEAU 1 — Théorie & concepts (Mémoriser/Comprendre)
+     ============================================================ */
+  {
+    id: 0,
+    icon: "📚",
+    title: "Concepts & théorie",
+    desc: "Comprendre la différence entre amortissement et réduction de valeur.",
+    theory: `
+      <h3>📚 Théorie — Qu'est-ce qu'une réduction de valeur ?</h3>
+      <p>Une <b>réduction de valeur</b> (RDV) constate une perte de valeur <b>imprévisible</b> et généralement <b>soudaine</b> sur un actif de l'entreprise.</p>
+      <ul>
+        <li><b>Amortissement</b> = dépréciation <b>prévisible</b> (usage, temps) → planifiable.</li>
+        <li><b>Réduction de valeur</b> = perte <b>imprévisible</b> au moment de l'acquisition.</li>
+      </ul>
+      <p>Actifs concernés :</p>
+      <ul>
+        <li>Immobilisations corporelles/incorporelles à durée illimitée (terrains)</li>
+        <li>Immobilisations financières</li>
+        <li>Créances (à un an au plus / à plus d'un an)</li>
+        <li>Stocks &amp; placements de trésorerie</li>
+      </ul>
+      <p><b>Conséquences comptables</b> : diminution de l'actif (compte se terminant par <span class="formula">9</span>) + charge pour l'entreprise (compte <span class="formula">63xx</span>, <span class="formula">6510</span> ou <span class="formula">6610</span>).</p>
+    `,
+    questions: [
+      {
+        type: "qcm",
+        prompt: "Quelle est la <b>différence essentielle</b> entre un amortissement et une réduction de valeur ?",
+        options: [
+          "L'amortissement concerne les biens neufs, la RDV les biens usagés.",
+          "L'amortissement enregistre une dépréciation <b>prévisible</b> et planifiable, la RDV une dépréciation <b>imprévisible</b> et soudaine.",
+          "L'amortissement est obligatoire, la RDV est facultative.",
+          "L'amortissement est calculé sur le prix d'achat, la RDV sur le prix de vente."
+        ],
+        correct: 1,
+        points: 1,
+        feedback: "L'<b>amortissement</b> est planifié dans un tableau dès l'acquisition (usure prévisible). La <b>RDV</b> répond à un événement imprévu (faillite client, baisse soudaine des cours, etc.)."
+      },
+      {
+        type: "vf",
+        prompt: "Vrai ou Faux ? Un <b>terrain</b> peut faire l'objet d'une réduction de valeur, alors qu'il ne s'amortit pas.",
+        correct: true,
+        points: 1,
+        feedback: "Un terrain n'est <b>pas amortissable</b> (durée d'utilisation illimitée). Mais il peut subir une <b>RDV</b> si un événement imprévu fait chuter sa valeur (ex. usine chimique voisine)."
+      },
+      {
+        type: "qcm",
+        prompt: "Lequel de ces actifs ne peut <b>pas</b> faire l'objet d'une réduction de valeur ?",
+        options: [
+          "Une créance sur un client en faillite",
+          "Un stock de marchandises invendable",
+          "Un placement en actions dont le cours s'effondre",
+          "Aucune de ces réponses — tous peuvent subir une RDV"
+        ],
+        correct: 3,
+        points: 1,
+        feedback: "Tous les actifs cités peuvent subir une RDV : créances (6340), stocks (6310), placements de trésorerie (6510). Le PCMN belge prévoit des comptes pour chacun."
+      },
+      {
+        type: "qcm",
+        prompt: "Comptablement, une réduction de valeur a deux conséquences. Lesquelles ?",
+        options: [
+          "Diminution d'un compte d'actif <b>+</b> diminution d'un compte de charge",
+          "Augmentation d'un compte d'actif <b>+</b> augmentation d'un compte de produit",
+          "Diminution d'un compte d'actif <b>+</b> charge enregistrée pour l'entreprise",
+          "Augmentation d'une dette <b>+</b> charge enregistrée"
+        ],
+        correct: 2,
+        points: 1,
+        feedback: "Une RDV diminue la valeur de l'actif (crédit du sous-compte se terminant par <b>9</b>) et constate une <b>charge</b> (débit d'un compte 63xx ou 6510/6610)."
+      },
+      {
+        type: "vf",
+        prompt: "Vrai ou Faux ? Les sous-comptes d'actif utilisés pour acter une RDV se terminent par le chiffre <b>9</b> (ex. 2209, 3090, 4090).",
+        correct: true,
+        points: 1,
+        feedback: "Convention PCMN : le chiffre <b>9</b> en fin de numéro de compte signale une <b>réduction de valeur actée</b> (compte correcteur d'actif)."
+      }
+    ]
+  },
+
+  /* ============================================================
+     NIVEAU 2 — PCMN : associer les comptes (Mémoriser/Appliquer)
+     ============================================================ */
+  {
+    id: 1,
+    icon: "🏷️",
+    title: "PCMN — Comptes à utiliser",
+    desc: "Maîtriser les comptes du plan comptable belge pour les RDV.",
+    theory: `
+      <h3>🏷️ Comptes-clés à connaître</h3>
+      <p><b>Charges (à débiter) :</b></p>
+      <ul>
+        <li><span class="formula">6309</span> — Dotations aux RDV sur immobilisations corporelles</li>
+        <li><span class="formula">6310</span> — Dotations aux RDV sur stocks</li>
+        <li><span class="formula">6340</span> — Dotations aux RDV sur créances commerciales</li>
+        <li><span class="formula">6341</span> — RDV sur créances commerciales — <b>reprises</b> (-)</li>
+        <li><span class="formula">6420</span> — Moins-values sur réalisations de créances commerciales</li>
+      </ul>
+      <p><b>Comptes correcteurs d'actif (à créditer, suffixe 9) :</b></p>
+      <ul>
+        <li><span class="formula">2209</span> — RDV actées sur terrains et constructions</li>
+        <li><span class="formula">3090 / 3390 / 3490</span> — RDV actées sur MP / PF / marchandises</li>
+        <li><span class="formula">4090</span> — RDV actées sur créances commerciales</li>
+      </ul>
+      <p><b>Autres comptes utiles :</b></p>
+      <ul>
+        <li><span class="formula">4070</span> — Créances commerciales <b>douteuses</b></li>
+        <li><span class="formula">4114</span> — TVA déductible — régularisations</li>
+        <li><span class="formula">4000</span> — Clients (créance ordinaire)</li>
+        <li><span class="formula">5500</span> — Banque</li>
+      </ul>
+    `,
+    questions: [
+      {
+        type: "qcm",
+        prompt: "Pour acter une <b>RDV sur un terrain</b>, quels comptes sont mouvementés ?",
+        options: [
+          "Débit 6309 — Crédit 2200",
+          "Débit 6309 — Crédit 2209",
+          "Débit 6310 — Crédit 2209",
+          "Débit 6340 — Crédit 4090"
+        ],
+        correct: 1,
+        points: 1,
+        feedback: "<b>6309</b> (charge — dotation RDV sur IC) au débit, et <b>2209</b> (RDV actée sur terrains et constructions, suffixe 9) au crédit."
+      },
+      {
+        type: "qcm",
+        prompt: "Pour acter une <b>RDV sur stock de matières premières</b>, quel compte d'actif est crédité ?",
+        options: [
+          "3000 — Matières premières",
+          "3090 — Réductions de valeur actées sur MP",
+          "3390 — Réductions de valeur actées sur PF",
+          "6310 — Dotations aux RDV sur stocks"
+        ],
+        correct: 1,
+        points: 1,
+        feedback: "<b>3090</b> est le sous-compte correcteur d'actif des MP. Le compte <b>3000</b> n'est pas touché : la valeur initiale du stock reste inchangée, seule la RDV vient s'y soustraire."
+      },
+      {
+        type: "qcm",
+        prompt: "Une créance ordinaire devient <b>douteuse</b>. Quel transfert comptable doit-on opérer ?",
+        options: [
+          "Débit 4090 — Crédit 4000",
+          "Débit 4070 — Crédit 4000",
+          "Débit 6340 — Crédit 4070",
+          "Débit 4000 — Crédit 4070"
+        ],
+        correct: 1,
+        points: 1,
+        feedback: "On transfère la créance de <b>4000</b> (clients ordinaires) vers <b>4070</b> (créances douteuses). Le montant est en TVAC car la créance reste due dans son intégralité."
+      },
+      {
+        type: "qcm",
+        prompt: "Lors de l'<b>enregistrement de la RDV</b> sur une créance douteuse, quels comptes utilise-t-on ?",
+        options: [
+          "Débit 6340 — Crédit 4090, calculée sur le montant <b>HTVA</b>",
+          "Débit 6340 — Crédit 4090, calculée sur le montant <b>TVAC</b>",
+          "Débit 6309 — Crédit 4070, sur le montant TVAC",
+          "Débit 6341 — Crédit 4090, sur le montant HTVA"
+        ],
+        correct: 0,
+        points: 1,
+        feedback: "<b>6340</b> au débit, <b>4090</b> au crédit. Le calcul se fait sur le <b>HTVA</b> car la TVA pourra être récupérée séparément (compte 4114) lors de la clôture."
+      },
+      {
+        type: "qcm",
+        prompt: "Si la situation financière du client s'<b>améliore</b> et que la RDV doit être <b>diminuée</b>, quel compte est crédité ?",
+        options: [
+          "6340 — Dotations aux RDV sur créances commerciales",
+          "6341 — RDV sur créances commerciales reprises (-)",
+          "4070 — Créances douteuses",
+          "4090 — RDV actées sur créances commerciales"
+        ],
+        correct: 1,
+        points: 1,
+        feedback: "Pour <b>reprendre</b> (annuler partiellement) une RDV, on inverse l'écriture : <b>débit 4090</b>, <b>crédit 6341</b> (RDV reprises, en moins des charges)."
+      }
+    ]
+  },
+
+  /* ============================================================
+     NIVEAU 3 — RDV sur immobilisations (Appliquer)
+     ============================================================ */
+  {
+    id: 2,
+    icon: "🏗️",
+    title: "RDV sur immobilisations",
+    desc: "Cas du terrain qui perd de sa valeur (exemple du cours).",
+    theory: `
+      <h3>🏗️ Méthode — RDV sur immobilisations</h3>
+      <p><b>Étape 1</b> — Calculer la perte de valeur :<br>
+      <span class="formula">Perte = Valeur initiale × % de dépréciation</span></p>
+      <p><b>Étape 2</b> — Passer l'écriture :<br>
+      Débit <span class="formula">6309</span> — Dotations aux RDV sur IC<br>
+      Crédit <span class="formula">2209</span> — Terrains et constructions, RDV actées</p>
+      <p><b>💡 Exemple du cours</b> : un terrain de <b>150 000,00 €</b> subit une dépréciation brutale de <b>20 %</b> suite à l'implantation d'une usine chimique.<br>
+      → Perte = 150 000 × 20 % = <b>30 000,00 €</b><br>
+      → Écriture : Débit 6309 / Crédit 2209 = 30 000,00 €</p>
+    `,
+    questions: [
+      {
+        type: "calc",
+        prompt: "Un bâtiment d'une valeur comptable de <span class='amount'>240 000,00 €</span> subit une <b>RDV de 15 %</b> suite à un sinistre non assuré.<br>Calcule le montant de la <b>réduction de valeur</b> à enregistrer.",
+        answer: 36000,
+        unit: "€",
+        tolerance: 0.02,
+        points: 2,
+        recapLabel: "RDV bâtiment (15%)",
+        hint: "Applique le pourcentage à la valeur du bien : <span class='text-mono'>240 000 × 15 % = ?</span>",
+        feedback: "<b>240 000 × 15 % = 36 000,00 €</b>. La perte de valeur représente 15 % de la valeur initiale du bien."
+      },
+      {
+        type: "journal",
+        prompt: "Comptabilise l'écriture pour la RDV de <span class='amount'>36 000,00 €</span> sur le bâtiment ci-dessus.",
+        points: 2,
+        accountPool: [
+          { code: "2200", label: "Terrains" },
+          { code: "2209", label: "Terrains et constructions — RDV actées" },
+          { code: "2210", label: "Constructions" },
+          { code: "2219", label: "Constructions — RDV actées" },
+          { code: "6309", label: "Dotations aux RDV sur immo. corporelles" },
+          { code: "6310", label: "RDV sur stocks — Dotations" },
+          { code: "6340", label: "Dotations aux RDV sur créances commerciales" }
+        ],
+        rows: [
+          { type: "debit", expectedCode: "6309", amount: 36000 },
+          { type: "credit", expectedCode: "2209", amount: 36000 }
+        ],
+        hint: "Quel compte de charge utilise-t-on pour les immo. corporelles ? (63xx) Et le compte d'actif corrigé se termine par <b>9</b>.",
+        feedback: "✅ <b>Débit 6309</b> Dotations aux RDV sur IC = 36 000,00 €<br>✅ <b>Crédit 2209</b> Terrains et constructions — RDV actées = 36 000,00 €"
+      },
+      {
+        type: "calc",
+        prompt: "🔁 <b>Cas du cours</b> — Le terrain de <span class='amount'>150 000,00 €</span> est déprécié de <b>20 %</b>. Quel est le montant à porter au débit du compte <b>6309</b> ?",
+        answer: 30000,
+        unit: "€",
+        tolerance: 0.02,
+        points: 1,
+        recapLabel: "RDV terrain (20%)",
+        hint: "Reprends la formule : <span class='text-mono'>Valeur × % = Perte</span>",
+        feedback: "<b>150 000 × 20 % = 30 000,00 €</b> — c'est le montant à débiter au 6309 et à créditer au 2209 (cas BOB Software)."
+      }
+    ]
+  },
+
+  /* ============================================================
+     NIVEAU 4 — RDV sur stocks (Appliquer)
+     ============================================================ */
+  {
+    id: 3,
+    icon: "📦",
+    title: "RDV sur stocks",
+    desc: "Calcul et écriture sur stocks (MP, PF, marchandises).",
+    theory: `
+      <h3>📦 Méthode — RDV sur stocks</h3>
+      <p>Une RDV sur stocks s'enregistre généralement à l'<b>inventaire</b> (clôture annuelle), pour refléter une perte de valeur due à la conjoncture (baisse des cours, obsolescence, etc.).</p>
+      <p><b>Écriture type</b> :<br>
+      Débit <span class="formula">6310</span> — Dotations aux RDV sur stocks (total)<br>
+      Crédit <span class="formula">3090</span> — RDV actées sur MP<br>
+      Crédit <span class="formula">3390</span> — RDV actées sur PF<br>
+      Crédit <span class="formula">3490</span> — RDV actées sur marchandises</p>
+      <p>💡 Calcul : <span class="formula">RDV = Stock × % de dépréciation</span> (sur chaque catégorie séparément).</p>
+    `,
+    questions: [
+      {
+        type: "calc",
+        prompt: "🔁 <b>Cas Electro (cours)</b> — Stock MP : <span class='amount'>8 800,00 €</span>, RDV de <b>10 %</b>. Quel est le montant à acter ?",
+        answer: 880,
+        unit: "€",
+        tolerance: 0.02,
+        points: 1,
+        recapLabel: "RDV MP (10%)",
+        hint: "<span class='text-mono'>8 800 × 10 % = ?</span>",
+        feedback: "<b>8 800 × 10 % = 880,00 €</b> à porter au crédit du compte <b>3090</b>."
+      },
+      {
+        type: "calc",
+        prompt: "Stock de produits finis : <span class='amount'>20 500,00 €</span>, RDV de <b>10 %</b>. Quel est le montant ?",
+        answer: 2050,
+        unit: "€",
+        tolerance: 0.02,
+        points: 1,
+        recapLabel: "RDV PF (10%)",
+        hint: "<span class='text-mono'>20 500 × 10 % = ?</span>",
+        feedback: "<b>20 500 × 10 % = 2 050,00 €</b> à porter au crédit du compte <b>3390</b>."
+      },
+      {
+        type: "calc",
+        prompt: "Stock marchandises : <span class='amount'>5 500,00 €</span>, RDV de <b>10 %</b>. Quel est le montant ?",
+        answer: 550,
+        unit: "€",
+        tolerance: 0.02,
+        points: 1,
+        recapLabel: "RDV Marchandises (10%)",
+        hint: "<span class='text-mono'>5 500 × 10 % = ?</span>",
+        feedback: "<b>5 500 × 10 % = 550,00 €</b> à porter au crédit du compte <b>3490</b>."
+      },
+      {
+        type: "calc",
+        prompt: "Quel est le <b>total</b> à porter au débit du compte <b>6310</b> (somme des trois RDV) ?",
+        answer: 3480,
+        unit: "€",
+        tolerance: 0.02,
+        points: 1,
+        recapLabel: "Total RDV stocks",
+        hint: "Additionne les trois montants. Tu peux ouvrir 📜 « Mes réponses précédentes » pour les retrouver. <span class='text-mono'>880 + 2 050 + 550 = ?</span>",
+        feedback: "<b>880 + 2 050 + 550 = 3 480,00 €</b> au débit du compte <b>6310</b>. C'est l'écriture du cours BOB Software."
+      },
+      {
+        type: "journal",
+        prompt: "Comptabilise l'écriture complète pour les RDV sur stocks Electro (cas du cours). Reprends les montants des questions 1 à 4 — disponibles dans 📜 « Mes réponses précédentes ».",
+        points: 2,
+        accountPool: [
+          { code: "3000", label: "Matières premières" },
+          { code: "3090", label: "RDV actées sur MP" },
+          { code: "3300", label: "Produits finis" },
+          { code: "3390", label: "RDV actées sur PF" },
+          { code: "3400", label: "Marchandises" },
+          { code: "3490", label: "RDV actées sur marchandises" },
+          { code: "6309", label: "Dotations aux RDV sur immo. corporelles" },
+          { code: "6310", label: "RDV sur stocks — Dotations" }
+        ],
+        rows: [
+          { type: "debit", expectedCode: "6310", amount: 3480 },
+          { type: "credit", expectedCode: "3090", amount: 880 },
+          { type: "credit", expectedCode: "3390", amount: 2050 },
+          { type: "credit", expectedCode: "3490", amount: 550 }
+        ],
+        hint: "Un seul débit pour le total (charge 63xx, stocks), trois crédits aux comptes correcteurs d'actif (suffixe 9). Ouvre 📜 « Mes réponses précédentes » pour récupérer chaque montant.",
+        feedback: "✅ <b>Débit 6310</b> = 3 480,00 €<br>✅ <b>Crédit 3090</b> = 880 / <b>3390</b> = 2 050 / <b>3490</b> = 550. La somme des crédits = le débit (équilibre)."
+      }
+    ]
+  },
+
+  /* ============================================================
+     NIVEAU 5 — Créance douteuse & RDV en N (cas Dinelli)
+     ============================================================ */
+  {
+    id: 4,
+    icon: "👤",
+    title: "Créance douteuse & RDV",
+    desc: "Cas Dinelli en N — Constatation de la douteuse et constitution de la RDV.",
+    theory: `
+      <h3>👤 Cas Dinelli — Constatation en N</h3>
+      <p><b>Énoncé</b> : le client Dinelli (créance ordinaire de <b>2 100,00 € TVAC</b>) est en difficulté financière. On estime à <b>40 %</b> la probabilité de perte sur la partie HTVA.</p>
+      <p>📋 Trois étapes à enchaîner :</p>
+      <ul>
+        <li><b>① Calcul HTVA</b> de la créance — la TVA n'est pas concernée par la RDV.</li>
+        <li><b>② Calcul de la RDV</b> = HTVA × % de perte estimé.</li>
+        <li><b>③ Deux écritures distinctes</b> :
+          <ul>
+            <li>Constatation : <span class="formula">4070</span> (TVAC) au débit, <span class="formula">4000</span> au crédit.</li>
+            <li>RDV : <span class="formula">6340</span> au débit, <span class="formula">4090</span> au crédit (HTVA × %).</li>
+          </ul>
+        </li>
+      </ul>
+      <p>💡 <b>Pourquoi le HTVA pour la RDV ?</b> Parce que la TVA pourra être <b>récupérée séparément</b> (compte 4114) lors de la clôture en N+1, sur la partie réellement non payée. La RDV anticipe uniquement la perte sur le HTVA.</p>
+    `,
+    questions: [
+      {
+        type: "calc",
+        prompt: "<b>Étape ①</b> — Calcule le montant <b>HTVA</b> de la créance Dinelli (TVAC = <span class='amount'>2 100,00 €</span>, TVA 21 %).",
+        answer: 1735.54,
+        unit: "€",
+        tolerance: 0.02,
+        points: 2,
+        recapLabel: "HTVA Dinelli",
+        hint: "Pour passer du TVAC au HTVA : <span class='text-mono'>TVAC ÷ 1,21</span>",
+        feedback: "<b>2 100 ÷ 1,21 = 1 735,54 €</b> (HTVA). C'est sur ce montant que sera calculée la RDV. La TVA correspondante = 2 100 − 1 735,54 = 364,46 €."
+      },
+      {
+        type: "calc",
+        prompt: "<b>Étape ②</b> — La perte estimée est de <b>40 %</b>. Calcule le montant de la <b>RDV</b> à constituer (sur HTVA).",
+        answer: 694.22,
+        unit: "€",
+        tolerance: 0.02,
+        points: 2,
+        recapLabel: "RDV Dinelli (40%)",
+        hint: "<span class='text-mono'>HTVA × 40 % = ?</span> &mdash; soit (2 100 ÷ 1,21) × 0,40",
+        feedback: "<b>1 735,54 × 40 % = 694,22 €</b>. Ce montant sera porté au crédit du compte 4090."
+      },
+      {
+        type: "journal",
+        prompt: "<b>Étape ③·a — Constatation</b> de la créance Dinelli en douteuse. Saisis l'écriture (montant TVAC d'origine).",
+        points: 2,
+        accountPool: [
+          { code: "4000", label: "Clients" },
+          { code: "4070", label: "Créances douteuses" },
+          { code: "4090", label: "RDV actées sur créances commerciales" },
+          { code: "4114", label: "TVA déductible — régularisations" },
+          { code: "5500", label: "Banque" },
+          { code: "6340", label: "Dotations aux RDV sur créances commerciales" },
+          { code: "6341", label: "RDV sur créances commerciales — reprises (-)" },
+          { code: "6420", label: "Moins-value sur réalisation de créances commerciales" }
+        ],
+        rows: [
+          { type: "debit", expectedCode: "4070", amount: 2100 },
+          { type: "credit", expectedCode: "4000", amount: 2100 }
+        ],
+        hint: "Quel <b>montant</b> transfère-t-on entre les deux comptes ? La créance reste due dans son intégralité… donc TVAC. Et quels comptes pour passer d'une créance ordinaire à une créance douteuse ?",
+        feedback: "✅ <b>Débit 4070</b> Créances douteuses = <b>2 100,00 €</b> (TVAC)<br>✅ <b>Crédit 4000</b> Clients = <b>2 100,00 €</b>."
+      },
+      {
+        type: "journal",
+        prompt: "<b>Étape ③·b — Constitution de la RDV</b>. Saisis l'écriture (montant calculé à l'étape ②).",
+        points: 2,
+        accountPool: [
+          { code: "4000", label: "Clients" },
+          { code: "4070", label: "Créances douteuses" },
+          { code: "4090", label: "RDV actées sur créances commerciales" },
+          { code: "4114", label: "TVA déductible — régularisations" },
+          { code: "5500", label: "Banque" },
+          { code: "6340", label: "Dotations aux RDV sur créances commerciales" },
+          { code: "6341", label: "RDV sur créances commerciales — reprises (-)" },
+          { code: "6420", label: "Moins-value sur réalisation de créances commerciales" }
+        ],
+        rows: [
+          { type: "debit", expectedCode: "6340", amount: 694.22 },
+          { type: "credit", expectedCode: "4090", amount: 694.22 }
+        ],
+        hint: "Le montant est celui calculé à l'étape ② (HTVA × 40 %). Tu peux ouvrir 📜 « Mes réponses précédentes » pour le retrouver. Côté comptes : un compte de charge 63xx pour la dotation, et un compte correcteur d'actif (suffixe 9) au crédit.",
+        feedback: "✅ <b>Débit 6340</b> = <b>694,22 €</b> (charge dotation)<br>✅ <b>Crédit 4090</b> = <b>694,22 €</b> (correction d'actif)."
+      }
+    ]
+  },
+
+  /* ============================================================
+     NIVEAU 6 — Apurement Dinelli en N+1 (6 étapes — l'élève déduit)
+     ============================================================ */
+  {
+    id: 5,
+    icon: "💼",
+    title: "Apurement Dinelli (N+1)",
+    desc: "Clôture du dossier Dinelli — l'élève reconstruit les 6 étapes seul.",
+    stepperLevel: true,
+    theory: null,
+    enonce: `
+      <h3>📄 Énoncé — Cas Dinelli (N+1)</h3>
+      <p>Le client <b>Dinelli</b> avait été classé en créance douteuse en N. En <b>N+1</b>, le curateur transmet un règlement partiel par virement bancaire. Tu dois <b>reconstruire les 6 étapes</b> du raisonnement et passer l'écriture comptable d'apurement.</p>
+      <div class="data-grid">
+        <div class="data-cell"><div class="lbl">Créance TVAC (4070)</div><div class="val">2 100,00 €</div></div>
+        <div class="data-cell"><div class="lbl">Taux de TVA</div><div class="val">21 %</div></div>
+        <div class="data-cell"><div class="lbl">Taux RDV (en N)</div><div class="val">40 %</div></div>
+        <div class="data-cell"><div class="lbl">Règlement reçu (TVAC)</div><div class="val">1 280,00 €</div></div>
+      </div>
+    `,
+    steps: [
+      {
+        n: 1,
+        title: "Rappel créance",
+        consigne: "À partir du TVAC (énoncé), retrouve le HTVA et la TVA de la créance initiale."
+      },
+      {
+        n: 2,
+        title: "Rappel RDV",
+        consigne: "Détermine le montant de la RDV qui avait été comptabilisée en N."
+      },
+      {
+        n: 3,
+        title: "Règlement reçu",
+        consigne: "Le règlement TVAC reçu doit être ventilé en HTVA + TVA correspondante."
+      },
+      {
+        n: 4,
+        title: "VCN HTVA",
+        consigne: "Détermine la Valeur Comptable Nette en HTVA — c'est ce que l'on s'attend encore à récupérer."
+      },
+      {
+        n: 5,
+        title: "Comparaison",
+        consigne: "Compare le montant HTVA reçu à la VCN de la créance de Dinelli pour déterminer si la situation est plus ou moins favorable que prévu."
+      },
+      {
+        n: 6,
+        title: "TVA récupérable",
+        consigne: "Détermine la TVA récupérable via le compte 4114."
+      }
+    ],
+    questions: [
+      // Étape 1 — HTVA
+      {
+        step: 1,
+        type: "calc",
+        prompt: "<b>① — Calcule le montant HTVA</b> de la créance Dinelli à partir du montant TVAC.",
+        answer: 1735.54,
+        unit: "€",
+        tolerance: 0.02,
+        points: 1,
+        recapLabel: "HTVA initial",
+        hint: "Pour passer du TVAC au HTVA, il faut <b>diviser</b> par 1 + le taux de TVA.",
+        feedback: "<b>2 100 ÷ 1,21 = 1 735,54 €</b>"
+      },
+      {
+        step: 1,
+        type: "calc",
+        prompt: "<b>① (suite) — Calcule la TVA</b> de la créance initiale.",
+        answer: 364.46,
+        unit: "€",
+        tolerance: 0.02,
+        points: 1,
+        recapLabel: "TVA initiale",
+        hint: "Soit TVAC − HTVA, soit HTVA × 21 %.",
+        feedback: "<b>2 100 − 1 735,54 = 364,46 €</b> (ou 1 735,54 × 21 % ≈ 364,46 €)"
+      },
+      // Étape 2 — RDV
+      {
+        step: 2,
+        type: "calc",
+        prompt: "<b>② — Calcule le montant de la RDV</b> qui avait été constituée en N.",
+        answer: 694.22,
+        unit: "€",
+        tolerance: 0.02,
+        points: 1,
+        recapLabel: "RDV constituée",
+        hint: "RDV = HTVA × taux. Le taux est de <b>40 %</b> (énoncé). 📜 Le HTVA est dans tes réponses précédentes.",
+        feedback: "<b>1 735,54 × 40 % = 694,22 €</b> (compte 4090 en N)"
+      },
+      // Étape 3 — Règlement reçu
+      {
+        step: 3,
+        type: "calc",
+        prompt: "<b>③ — Calcule le montant HTVA</b> correspondant au règlement reçu.",
+        answer: 1057.85,
+        unit: "€",
+        tolerance: 0.02,
+        points: 2,
+        recapLabel: "HTVA reçu",
+        hint: "Même méthode qu'à l'étape ① : <b>TVAC reçu ÷ 1,21</b>.",
+        feedback: "<b>1 280 ÷ 1,21 = 1 057,85 €</b>"
+      },
+      {
+        step: 3,
+        type: "calc",
+        prompt: "<b>③ (suite) — Calcule la TVA</b> correspondant au règlement reçu.",
+        answer: 222.15,
+        unit: "€",
+        tolerance: 0.02,
+        points: 1,
+        recapLabel: "TVA sur règlement",
+        hint: "TVAC reçu − HTVA reçu.",
+        feedback: "<b>1 280 − 1 057,85 = 222,15 €</b>"
+      },
+      // Étape 4 — VCN
+      {
+        step: 4,
+        type: "calc",
+        prompt: "<b>④ — Calcule la VCN HTVA</b> (Valeur Comptable Nette en HTVA).",
+        answer: 1041.32,
+        unit: "€",
+        tolerance: 0.02,
+        points: 2,
+        recapLabel: "VCN HTVA",
+        hint: "VCN HTVA = HTVA initial <b>−</b> RDV constituée. 📜 Les deux montants sont dans tes réponses précédentes.",
+        feedback: "<b>1 735,54 − 694,22 = 1 041,32 €</b>"
+      },
+      // Étape 5 — Différence (signée)
+      {
+        step: 5,
+        type: "calc",
+        prompt: "<b>⑤ — Calcule la différence HTVA</b>. <i>Saisis avec le signe « − » si le résultat est négatif.</i>",
+        answer: 16.53,
+        unit: "€",
+        tolerance: 0.05,
+        points: 2,
+        recapLabel: "Différence HTVA",
+        hint: "<b>Différence = HTVA reçu − VCN HTVA.</b> Si le résultat est positif → gain. Si négatif → perte. Pour Dinelli, on a reçu <b>plus</b> que la VCN…",
+        feedback: "<b>1 057,85 − 1 041,32 = + 16,53 €</b> (gain)"
+      },
+      // Étape 5 — Compte (gain ou perte ?)
+      {
+        step: 5,
+        type: "qcm",
+        prompt: "<b>⑤ (suite) — Quel compte</b> faut-il utiliser pour cette différence ?",
+        options: [
+          "<b>6420</b> — Moins-value sur réalisation de créances commerciales",
+          "<b>6341</b> — RDV sur créances commerciales — reprises (-)",
+          "<b>6340</b> — Dotations aux RDV sur créances commerciales",
+          "<b>4090</b> — RDV actées sur créances commerciales"
+        ],
+        correct: 1,
+        points: 1,
+        feedback: "Différence positive = on a reçu plus que prévu → c'est un <b>gain</b> → reprise au crédit du <b>6341</b> (charges en moins)."
+      },
+      // Étape 6 — TVA récupérable
+      {
+        step: 6,
+        type: "calc",
+        prompt: "<b>⑥ — Calcule la TVA récupérable</b> (compte 4114).",
+        answer: 142.31,
+        unit: "€",
+        tolerance: 0.02,
+        points: 2,
+        recapLabel: "TVA récupérable",
+        hint: "Méthode 1 : TVA initiale − TVA déjà reçue avec le règlement. Méthode 2 directe : (TVAC créance − TVAC reçu) × 21/121.",
+        feedback: "<b>364,46 − 222,15 = 142,31 €</b> (ou (2 100 − 1 280) × 21/121 = 142,31 €)"
+      },
+      // Synthèse — Écriture finale (mode blank)
+      {
+        step: 7,
+        synthesis: true,
+        type: "journal-blank",
+        prompt: "<b>🏁 Écriture finale d'apurement Dinelli</b>. Sélectionne pour chaque ligne : son <b>sens</b> (D ou C), le <b>compte</b> (numéro PCMN) et le <b>montant</b>. <br>📜 Tous tes calculs sont dans « Mes réponses précédentes ». L'écriture comporte <b>5 lignes</b>.",
+        points: 5,
+        numRows: 5,
+        accountPool: [
+          { code: "4000", label: "Clients" },
+          { code: "4070", label: "Créances douteuses" },
+          { code: "4090", label: "RDV actées sur créances commerciales" },
+          { code: "4114", label: "TVA déductible — régularisations" },
+          { code: "5500", label: "Banque" },
+          { code: "6340", label: "Dotations aux RDV sur créances commerciales" },
+          { code: "6341", label: "RDV sur créances commerciales — reprises (-)" },
+          { code: "6420", label: "Moins-value sur réalisation de créances commerciales" }
+        ],
+        expected: [
+          { side: "D", code: "5500", amount: 1280 },
+          { side: "D", code: "4090", amount: 694.22 },
+          { side: "D", code: "4114", amount: 142.31 },
+          { side: "C", code: "4070", amount: 2100 },
+          { side: "C", code: "6341", amount: 16.53 }
+        ],
+        hint: "Pense aux 4 mouvements : on encaisse à la Banque (D 5500), on annule la RDV (D 4090), on récupère la TVA (D 4114), on solde la créance douteuse au crédit (C 4070), et on enregistre le gain (C 6341). L'équilibre doit être <b>2 116,53 = 2 116,53</b>.",
+        feedback: "✅ <b>Écriture d'apurement Dinelli</b><br>D 5500 = 1 280,00 / D 4090 = 694,22 / D 4114 = 142,31<br>C 4070 = 2 100,00 / C 6341 = 16,53<br><b>Équilibre = 2 116,53 €</b>"
+      }
+    ]
+  },
+
+  /* ============================================================
+     NIVEAU 7 — Constitution Jourdain en N (miroir du niveau 5)
+     ============================================================ */
+  {
+    id: 6,
+    icon: "👥",
+    title: "Créance Jourdain — Constitution (N)",
+    desc: "Cas Jourdain en N — Constatation de la douteuse + RDV (taux 30 %).",
+    theory: `
+      <h3>👥 Cas Jourdain — Constatation en N</h3>
+      <p><b>Énoncé</b> : le client Jourdain (créance ordinaire de <b>1 750,00 € TVAC</b>) est en difficulté financière. On estime à <b>30 %</b> la probabilité de perte sur la partie HTVA.</p>
+      <p>📋 Mêmes étapes que pour Dinelli — adapte simplement les valeurs :</p>
+      <ul>
+        <li><b>① Calcul HTVA</b> de la créance.</li>
+        <li><b>② Calcul de la RDV</b> = HTVA × 30 %.</li>
+        <li><b>③ Deux écritures distinctes</b> :
+          <ul>
+            <li>Constatation : <span class="formula">4070</span> (TVAC) au débit, <span class="formula">4000</span> au crédit.</li>
+            <li>RDV : <span class="formula">6340</span> au débit, <span class="formula">4090</span> au crédit (HTVA × 30 %).</li>
+          </ul>
+        </li>
+      </ul>
+      <p>💡 Note : pour Dinelli, le taux était de 40 % ; ici c'est <b>30 %</b>. Le reste de la mécanique est identique.</p>
+    `,
+    questions: [
+      {
+        type: "calc",
+        prompt: "<b>Étape ①</b> — Calcule le montant <b>HTVA</b> de la créance Jourdain (TVAC = <span class='amount'>1 750,00 €</span>, TVA 21 %).",
+        answer: 1446.28,
+        unit: "€",
+        tolerance: 0.02,
+        points: 2,
+        recapLabel: "HTVA Jourdain",
+        hint: "Pour passer du TVAC au HTVA : <span class='text-mono'>TVAC ÷ 1,21</span>",
+        feedback: "<b>1 750 ÷ 1,21 = 1 446,28 €</b> (HTVA). C'est sur ce montant que sera calculée la RDV. La TVA = 1 750 − 1 446,28 = 303,72 €."
+      },
+      {
+        type: "calc",
+        prompt: "<b>Étape ②</b> — La perte estimée pour Jourdain est de <b>30 %</b>. Calcule le montant de la <b>RDV</b> à constituer (sur HTVA).",
+        answer: 433.88,
+        unit: "€",
+        tolerance: 0.02,
+        points: 2,
+        recapLabel: "RDV Jourdain (30%)",
+        hint: "<span class='text-mono'>HTVA × 30 % = ?</span> &mdash; soit (1 750 ÷ 1,21) × 0,30",
+        feedback: "<b>1 446,28 × 30 % = 433,88 €</b>. Ce montant sera porté au crédit du compte 4090."
+      },
+      {
+        type: "journal",
+        prompt: "<b>Étape ③·a — Constatation</b> de la créance Jourdain en douteuse. Saisis l'écriture (montant TVAC d'origine).",
+        points: 2,
+        accountPool: [
+          { code: "4000", label: "Clients" },
+          { code: "4070", label: "Créances douteuses" },
+          { code: "4090", label: "RDV actées sur créances commerciales" },
+          { code: "4114", label: "TVA déductible — régularisations" },
+          { code: "5500", label: "Banque" },
+          { code: "6340", label: "Dotations aux RDV sur créances commerciales" },
+          { code: "6341", label: "RDV sur créances commerciales — reprises (-)" },
+          { code: "6420", label: "Moins-value sur réalisation de créances commerciales" }
+        ],
+        rows: [
+          { type: "debit", expectedCode: "4070", amount: 1750 },
+          { type: "credit", expectedCode: "4000", amount: 1750 }
+        ],
+        hint: "Quel <b>montant</b> transfère-t-on entre les deux comptes ? La créance reste due dans son intégralité… donc TVAC. Et quels comptes pour passer d'une créance ordinaire à une créance douteuse ?",
+        feedback: "✅ <b>Débit 4070</b> Créances douteuses = <b>1 750,00 €</b> (TVAC)<br>✅ <b>Crédit 4000</b> Clients = <b>1 750,00 €</b>."
+      },
+      {
+        type: "journal",
+        prompt: "<b>Étape ③·b — Constitution de la RDV</b>. Saisis l'écriture (montant calculé à l'étape ②).",
+        points: 2,
+        accountPool: [
+          { code: "4000", label: "Clients" },
+          { code: "4070", label: "Créances douteuses" },
+          { code: "4090", label: "RDV actées sur créances commerciales" },
+          { code: "4114", label: "TVA déductible — régularisations" },
+          { code: "5500", label: "Banque" },
+          { code: "6340", label: "Dotations aux RDV sur créances commerciales" },
+          { code: "6341", label: "RDV sur créances commerciales — reprises (-)" },
+          { code: "6420", label: "Moins-value sur réalisation de créances commerciales" }
+        ],
+        rows: [
+          { type: "debit", expectedCode: "6340", amount: 433.88 },
+          { type: "credit", expectedCode: "4090", amount: 433.88 }
+        ],
+        hint: "Le montant est celui calculé à l'étape ② (HTVA × 30 %). Tu peux ouvrir 📜 « Mes réponses précédentes » pour le retrouver. Côté comptes : un compte de charge 63xx pour la dotation, et un compte correcteur d'actif (suffixe 9) au crédit.",
+        feedback: "✅ <b>Débit 6340</b> = <b>433,88 €</b> (charge dotation)<br>✅ <b>Crédit 4090</b> = <b>433,88 €</b> (correction d'actif)."
+      }
+    ]
+  },
+
+  /* ============================================================
+     NIVEAU 8 — Apurement Jourdain en N+1 (6 étapes — élève déduit)
+     ============================================================ */
+  {
+    id: 7,
+    icon: "📉",
+    title: "Apurement Jourdain (N+1)",
+    desc: "Clôture du dossier Jourdain — moins-value définitive (6420).",
+    stepperLevel: true,
+    theory: null,
+    enonce: `
+      <h3>📄 Énoncé — Cas Jourdain (N+1)</h3>
+      <p>Le client <b>Jourdain</b> avait été classé en créance douteuse en N. En <b>N+1</b>, le règlement reçu est faible : tu vas constater que la perte est <b>plus importante que prévu</b>. Reconstruis les 6 étapes et passe l'écriture comptable.</p>
+      <div class="data-grid">
+        <div class="data-cell"><div class="lbl">Créance TVAC (4070)</div><div class="val">1 750,00 €</div></div>
+        <div class="data-cell"><div class="lbl">Taux de TVA</div><div class="val">21 %</div></div>
+        <div class="data-cell"><div class="lbl">Taux RDV (en N)</div><div class="val">30 %</div></div>
+        <div class="data-cell"><div class="lbl">Règlement reçu (TVAC)</div><div class="val">950,00 €</div></div>
+      </div>
+    `,
+    steps: [
+      {
+        n: 1,
+        title: "Rappel créance",
+        consigne: "À partir du TVAC (énoncé), retrouve le HTVA et la TVA de la créance initiale."
+      },
+      {
+        n: 2,
+        title: "Rappel RDV",
+        consigne: "Détermine le montant de la RDV qui avait été comptabilisée en N."
+      },
+      {
+        n: 3,
+        title: "Règlement reçu",
+        consigne: "Le règlement TVAC doit être ventilé en HTVA + TVA correspondante."
+      },
+      {
+        n: 4,
+        title: "VCN HTVA",
+        consigne: "Détermine la Valeur Comptable Nette en HTVA — c'est ce que l'on s'attend encore à récupérer."
+      },
+      {
+        n: 5,
+        title: "Comparaison",
+        consigne: "Compare le montant HTVA reçu à la VCN de la créance de Jourdain pour déterminer si la situation est plus ou moins favorable que prévu."
+      },
+      {
+        n: 6,
+        title: "TVA récupérable",
+        consigne: "Détermine la TVA récupérable via le compte 4114."
+      }
+    ],
+    questions: [
+      // Étape 1
+      {
+        step: 1,
+        type: "calc",
+        prompt: "<b>① — Calcule le montant HTVA</b> de la créance Jourdain à partir du montant TVAC.",
+        answer: 1446.28,
+        unit: "€",
+        tolerance: 0.02,
+        points: 1,
+        recapLabel: "HTVA initial",
+        hint: "TVAC ÷ (1 + taux TVA).",
+        feedback: "<b>1 750 ÷ 1,21 = 1 446,28 €</b>"
+      },
+      {
+        step: 1,
+        type: "calc",
+        prompt: "<b>① (suite) — Calcule la TVA</b> de la créance initiale.",
+        answer: 303.72,
+        unit: "€",
+        tolerance: 0.02,
+        points: 1,
+        recapLabel: "TVA initiale",
+        hint: "TVAC − HTVA, ou HTVA × 21 %.",
+        feedback: "<b>1 750 − 1 446,28 = 303,72 €</b>"
+      },
+      // Étape 2
+      {
+        step: 2,
+        type: "calc",
+        prompt: "<b>② — Calcule le montant de la RDV</b> qui avait été constituée en N.",
+        answer: 433.88,
+        unit: "€",
+        tolerance: 0.02,
+        points: 1,
+        recapLabel: "RDV constituée",
+        hint: "RDV = HTVA × <b>30 %</b> (énoncé). Le HTVA est dans tes réponses.",
+        feedback: "<b>1 446,28 × 30 % = 433,88 €</b>"
+      },
+      // Étape 3
+      {
+        step: 3,
+        type: "calc",
+        prompt: "<b>③ — Calcule le montant HTVA</b> correspondant au règlement reçu.",
+        answer: 785.12,
+        unit: "€",
+        tolerance: 0.02,
+        points: 2,
+        recapLabel: "HTVA reçu",
+        hint: "TVAC reçu ÷ 1,21.",
+        feedback: "<b>950 ÷ 1,21 = 785,12 €</b>"
+      },
+      {
+        step: 3,
+        type: "calc",
+        prompt: "<b>③ (suite) — Calcule la TVA</b> correspondant au règlement reçu.",
+        answer: 164.88,
+        unit: "€",
+        tolerance: 0.02,
+        points: 1,
+        recapLabel: "TVA sur règlement",
+        hint: "TVAC reçu − HTVA reçu.",
+        feedback: "<b>950 − 785,12 = 164,88 €</b>"
+      },
+      // Étape 4
+      {
+        step: 4,
+        type: "calc",
+        prompt: "<b>④ — Calcule la VCN HTVA</b> (Valeur Comptable Nette en HTVA).",
+        answer: 1012.40,
+        unit: "€",
+        tolerance: 0.02,
+        points: 2,
+        recapLabel: "VCN HTVA",
+        hint: "Reprends les valeurs de tes réponses précédentes : HTVA initial − RDV.",
+        feedback: "<b>1 446,28 − 433,88 = 1 012,40 €</b>"
+      },
+      // Étape 5 — Différence (négative)
+      {
+        step: 5,
+        type: "calc",
+        prompt: "<b>⑤ — Calcule la différence HTVA</b>. <i>Saisis avec le signe « − » si le résultat est négatif.</i>",
+        answer: -227.28,
+        unit: "€",
+        tolerance: 0.05,
+        points: 2,
+        recapLabel: "Différence HTVA",
+        hint: "Pour Jourdain, on a reçu <b>moins</b> que la VCN. Le résultat sera donc <b>négatif</b>.",
+        feedback: "<b>785,12 − 1 012,40 = − 227,28 €</b> (perte définitive)"
+      },
+      // Étape 5 — Compte
+      {
+        step: 5,
+        type: "qcm",
+        prompt: "<b>⑤ (suite) — Quel compte</b> faut-il utiliser pour cette différence ?",
+        options: [
+          "<b>6341</b> — RDV sur créances commerciales — reprises (-)",
+          "<b>6340</b> — Dotations aux RDV sur créances commerciales",
+          "<b>6420</b> — Moins-value sur réalisation de créances commerciales",
+          "<b>4090</b> — RDV actées sur créances commerciales"
+        ],
+        correct: 2,
+        points: 1,
+        feedback: "Différence négative = on a reçu moins que prévu → c'est une <b>perte définitive</b> → débit du <b>6420</b> (moins-value sur réalisation de créances)."
+      },
+      // Étape 6 — TVA récupérable
+      {
+        step: 6,
+        type: "calc",
+        prompt: "<b>⑥ — Calcule la TVA récupérable</b> (compte 4114).",
+        answer: 138.84,
+        unit: "€",
+        tolerance: 0.02,
+        points: 2,
+        recapLabel: "TVA récupérable",
+        hint: "TVA initiale − TVA déjà reçue avec le règlement. Ou directement : (TVAC créance − TVAC reçu) × 21/121.",
+        feedback: "<b>303,72 − 164,88 = 138,84 €</b> (ou (1 750 − 950) × 21/121 = 138,84 €)"
+      },
+      // Synthèse
+      {
+        step: 7,
+        synthesis: true,
+        type: "journal-blank",
+        prompt: "<b>🏁 Écriture finale d'apurement Jourdain</b>. Sélectionne pour chaque ligne : <b>sens</b>, <b>compte</b> et <b>montant</b>.<br>📜 Tes calculs sont dans « Mes réponses précédentes ». L'écriture comporte <b>5 lignes</b>.",
+        points: 5,
+        numRows: 5,
+        accountPool: [
+          { code: "4000", label: "Clients" },
+          { code: "4070", label: "Créances douteuses" },
+          { code: "4090", label: "RDV actées sur créances commerciales" },
+          { code: "4114", label: "TVA déductible — régularisations" },
+          { code: "5500", label: "Banque" },
+          { code: "6340", label: "Dotations aux RDV sur créances commerciales" },
+          { code: "6341", label: "RDV sur créances commerciales — reprises (-)" },
+          { code: "6420", label: "Moins-value sur réalisation de créances commerciales" }
+        ],
+        expected: [
+          { side: "D", code: "5500", amount: 950 },
+          { side: "D", code: "4090", amount: 433.88 },
+          { side: "D", code: "4114", amount: 138.84 },
+          { side: "D", code: "6420", amount: 227.28 },
+          { side: "C", code: "4070", amount: 1750 }
+        ],
+        hint: "4 lignes au débit (Banque + 4090 + 4114 + 6420 pour la perte) et 1 ligne au crédit (4070 = TVAC d'origine). Pas de 6341 ici, puisque c'est une <b>perte</b> (moins-value au débit du 6420). Équilibre = 1 750,00 €.",
+        feedback: "✅ <b>Écriture d'apurement Jourdain</b><br>D 5500 = 950,00 / D 4090 = 433,88 / D 4114 = 138,84 / D 6420 = 227,28<br>C 4070 = 1 750,00<br><b>Équilibre = 1 750,00 €</b>"
+      }
+    ]
+  }
+];
+
+/* ============================================================
+   APP STATE
+   ============================================================ */
+const APP = {
+  email: localStorage.getItem('student_email') || '',
+  classe: localStorage.getItem('student_classe') || '',
+  currentLevel: -1,         // index du niveau courant (−1 = pas en exo)
+  currentQuestion: 0,       // question courante dans le niveau
+  attempts: {},             // { "lvl-q": nb_tentatives }
+  answersStatus: {},        // { "lvl-q": "first" | "second" | "shown" }
+  pointsEarned: {},         // { "lvl-q": points }
+  userAnswers: {},          // { "lvl-q": { value, status, label } } pour récap
+  levelsCompleted: new Set(),
+  score: 0,
+  streak: 0,
+  // tracking
+  exerciseStartTime: null,
+  exerciseTimes: {},
+  exerciseScores: {},
+  scoreBeforeExercise: 0,
+  globalTimerStart: null,
+  globalTimerInterval: null,
+  completedExercises: [],     // pour anti-doublon tracking
+  recapOpen: false            // état de l'encart "Mes réponses"
+};
+
+/* ============================================================
+   TRACKING — Configuration
+   ============================================================ */
+const TRACKING = {
+  appName: "Réductions de Valeur",   // ← nom exact, constant, avec accents
+  totalNiveaux: 8,
+  sessionId: null,
+  scriptUrl: "https://script.google.com/macros/s/AKfycbx9bRMVuHU2mgFLii1KcQXD3LdZahnDH1rf1cWv9RuDvQAt0l3VtLtxzmbH7MtpJWRjfA/exec"
+};
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init() {
+  showEmailModal();
+  // Boutons classement masqués jusqu'à validation
+}
+
+window.addEventListener('DOMContentLoaded', init);
+
+/* ============================================================
+   NAVIGATION ENTRE ÉCRANS
+   ============================================================ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goToHome() {
+  showScreen('screen-home');
+  refreshUserDisplay();
+}
+
+function goToHub() {
+  if (!APP.email) {
+    showEmailModal();
+    return;
+  }
+  showScreen('screen-hub');
+  renderLevelsGrid();
+  updateProgressBar();
+}
+
+function goToExercise(levelIdx) {
+  // Verrouillage séquentiel : niveau N nécessite N-1 complété (sauf niveau 0)
+  if (levelIdx > 0 && !APP.levelsCompleted.has(levelIdx - 1)) {
+    return;
+  }
+  APP.currentLevel = levelIdx;
+  APP.currentQuestion = 0;
+  if (!APP.completedExercises.includes(levelIdx)) {
+    startExerciseTimer(levelIdx);
+  }
+  showScreen('screen-exercise');
+  renderExercise();
+}
+
+/* ============================================================
+   RENDER — HUB DES NIVEAUX
+   ============================================================ */
+function renderLevelsGrid() {
+  const grid = document.getElementById('levelsGrid');
+  let html = '';
+  let nextUnlocked = -1;
+  for (let i = 0; i < LEVELS.length; i++) {
+    const lvl = LEVELS[i];
+    const completed = APP.levelsCompleted.has(i);
+    const locked = i > 0 && !APP.levelsCompleted.has(i - 1);
+    const isNext = !completed && !locked && nextUnlocked === -1;
+    if (isNext) nextUnlocked = i;
+    const stars = computeLevelStars(i);
+    const starsDisp = completed ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '☆☆☆';
+    html += `
+      <div class="level-card ${locked ? 'locked' : ''} ${completed ? 'completed' : ''} ${isNext ? 'next-up' : ''}"
+           ${!locked ? `onclick="goToExercise(${i})"` : ''}>
+        <div class="lvl-num">N°${(i+1).toString().padStart(2,'0')}</div>
+        <div class="lvl-icon">${lvl.icon}</div>
+        <div class="lvl-title">${lvl.title}</div>
+        <div class="lvl-desc">${lvl.desc}</div>
+        <div class="lvl-meta">
+          <span class="stars">${starsDisp}</span>
+          <span>${lvl.questions.length} questions</span>
+        </div>
+        ${locked ? '<div class="lock-icon">🔒</div>' : ''}
+      </div>`;
+  }
+  grid.innerHTML = html;
+  // Bouton bilan final
+  const allDone = APP.levelsCompleted.size === LEVELS.length;
+  document.getElementById('hubFinalAction').style.display = allDone ? 'block' : 'none';
+}
+
+function computeLevelStars(levelIdx) {
+  const lvl = LEVELS[levelIdx];
+  const totalMax = lvl.questions.reduce((s,q) => s + (q.points||1), 0);
+  let earned = 0;
+  for (let q = 0; q < lvl.questions.length; q++) {
+    earned += APP.pointsEarned[`${levelIdx}-${q}`] || 0;
+  }
+  const pct = totalMax === 0 ? 0 : (earned / totalMax) * 100;
+  if (pct >= 85) return 3;
+  if (pct >= 65) return 2;
+  if (pct >= 35) return 1;
+  return 0;
+}
+
+/* ============================================================
+   PROGRESS BAR (top)
+   ============================================================ */
+function updateProgressBar() {
+  const wrap = document.getElementById('progressWrap');
+  if (!APP.email) {
+    wrap.style.display = 'none';
+    return;
+  }
+  wrap.style.display = 'block';
+  const done = APP.levelsCompleted.size;
+  const tot = LEVELS.length;
+  const pct = Math.round((done / tot) * 100);
+  document.getElementById('progressLabel').textContent = `${done}/${tot} niveaux`;
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+/* ============================================================
+   RENDER — EXERCICE
+   ============================================================ */
+function renderExercise() {
+  const lvl = LEVELS[APP.currentLevel];
+  const qIdx = APP.currentQuestion;
+  const q = lvl.questions[qIdx];
+  const totalQ = lvl.questions.length;
+  const isStepper = !!lvl.stepperLevel;
+
+  const container = document.getElementById('exerciseContent');
+
+  let html = `
+    <div class="exo-title">
+      <span class="num">N°${(APP.currentLevel+1).toString().padStart(2,'0')}</span>
+      ${lvl.icon} ${lvl.title}
+    </div>
+    <div class="exo-subtitle">${lvl.desc}</div>
+  `;
+
+  // Énoncé permanent (niveaux à étapes) — affiché à chaque question
+  if (isStepper && lvl.enonce) {
+    html += `<div class="enonce-box">${lvl.enonce}</div>`;
+  }
+
+  // Frise des étapes (uniquement pour niveaux stepperLevel)
+  if (isStepper) {
+    html += renderStepperHTML(lvl, q);
+  }
+
+  // Théorie globale du niveau (uniquement à la 1re question des niveaux normaux + si elle existe)
+  if (qIdx === 0 && lvl.theory && !isStepper) {
+    html += `<div class="theory-box">${lvl.theory}</div>`;
+  }
+
+  // Step-context ALLÉGÉ : juste le titre + la consigne, AUCUNE valeur révélée
+  if (isStepper && q.step && q.step <= 6) {
+    const step = lvl.steps.find(s => s.n === q.step);
+    if (step) {
+      html += `
+        <div class="step-context minimal">
+          <h3>📋 Étape ${step.n} — ${step.title}</h3>
+          <div class="consigne">${step.consigne}</div>
+        </div>
+      `;
+    }
+  } else if (isStepper && q.synthesis) {
+    html += `
+      <div class="step-context minimal">
+        <h3>🏁 Synthèse — Écriture comptable d'apurement</h3>
+        <div class="consigne">Tu as parcouru les 6 étapes. Comptabilise maintenant l'écriture complète : pour chaque ligne, choisis le sens (D/C), le compte et le montant. 📜 Tes valeurs calculées sont dans « Mes réponses précédentes ».</div>
+      </div>
+    `;
+  }
+
+  // Encart "Mes réponses précédentes" — pliable, à partir de Q2 si au moins 1 calc validée
+  const recapHTML = renderRecapHTML(lvl);
+  if (recapHTML) html += recapHTML;
+
+  // Mini-progression intra-niveau
+  html += `
+    <div class="progress-wrap" style="margin-bottom:14px;">
+      <div class="progress-row">
+        <span>Question <b>${qIdx+1}</b> / ${totalQ}</span>
+        <span><b>${Math.round(((qIdx+1)/totalQ)*100)}%</b></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${((qIdx+1)/totalQ)*100}%"></div></div>
+    </div>
+  `;
+
+  // La question
+  html += `
+    <div class="question" id="qBox">
+      <div class="q-header">
+        <span>Question ${qIdx+1} / ${totalQ}</span>
+        <span class="q-points">+${q.points || 1} pt${(q.points||1)>1?'s':''}</span>
+      </div>
+      <div class="q-prompt">${q.prompt}</div>
+      <div id="qBody"></div>
+      <div id="qFeedback"></div>
+      <div class="q-actions" id="qActions"></div>
+    </div>
+  `;
+
+  container.innerHTML = html;
+
+  // Render selon type
+  if (q.type === 'qcm' || q.type === 'vf') {
+    renderQCM(q, qIdx);
+  } else if (q.type === 'calc') {
+    renderCalc(q, qIdx);
+  } else if (q.type === 'journal') {
+    renderJournal(q, qIdx);
+  } else if (q.type === 'journal-blank') {
+    renderJournalBlank(q, qIdx);
+  }
+}
+
+/* ============================================================
+   STEPPER — Frise interactive des 6 étapes
+   ============================================================ */
+function renderStepperHTML(lvl, currentQ) {
+  // Une étape est "completed" si toutes les questions de cette étape ont été traitées
+  // Une étape est "current" si la question courante est dans cette étape
+  // Une étape est "locked" si on n'y a jamais accédé ET qu'aucune question précédente n'est validée
+  const stepProgress = computeStepProgress(lvl);
+  const currentStep = currentQ.step || (currentQ.synthesis ? 7 : null);
+
+  let pillsHTML = '';
+  lvl.steps.forEach(step => {
+    const status = stepProgress[step.n];     // 'completed' | 'current' | 'unlocked' | 'locked'
+    const isCurrent = step.n === currentStep;
+    const isLocked = status === 'locked';
+    const cls = [
+      isCurrent ? 'current' : '',
+      status === 'completed' ? 'completed' : '',
+      isLocked ? 'locked' : ''
+    ].filter(Boolean).join(' ');
+    const onClick = isLocked ? '' : `onclick="openStepDetail(${step.n})"`;
+    pillsHTML += `
+      <button class="step-pill ${cls}" ${onClick}>
+        <div class="step-circle">${status === 'completed' ? '✓' : step.n}</div>
+        <div class="step-name">${step.title}</div>
+      </button>
+    `;
+  });
+
+  // Synthèse (étape 7 = écriture finale)
+  const synthStatus = stepProgress[7];
+  const synthCurrent = currentStep === 7;
+  const synthCls = [
+    synthCurrent ? 'current' : '',
+    synthStatus === 'completed' ? 'completed' : '',
+    synthStatus === 'locked' ? 'locked' : ''
+  ].filter(Boolean).join(' ');
+  pillsHTML += `
+    <button class="step-pill ${synthCls}" ${synthStatus === 'locked' ? '' : 'onclick="openStepDetail(7)"'} title="Écriture finale">
+      <div class="step-circle">${synthStatus === 'completed' ? '✓' : '🏁'}</div>
+      <div class="step-name">Écriture finale</div>
+    </button>
+  `;
+
+  return `
+    <div class="stepper">
+      <div class="stepper-title">
+        <span>📋 6 étapes + écriture finale</span>
+        <span class="hint-click">💡 Clique sur une étape pour la revoir</span>
+      </div>
+      <div class="steps-row">${pillsHTML}</div>
+    </div>
+  `;
+}
+
+function computeStepProgress(lvl) {
+  // Pour chaque étape (1..6 + 7 = synthèse), déterminer l'état :
+  // - 'completed' : toutes les questions validées
+  // - 'current'   : on a au moins commencé mais pas tout fini (sera "current" si c'est la step actuelle)
+  // - 'unlocked'  : accessible (étape précédente complétée)
+  // - 'locked'    : non accessible
+  const result = {};
+  // Grouper les questions par étape
+  const stepQuestions = {}; // { stepNum: [qIdx,...] }
+  lvl.questions.forEach((q, i) => {
+    const stepNum = q.synthesis ? 7 : q.step;
+    if (!stepQuestions[stepNum]) stepQuestions[stepNum] = [];
+    stepQuestions[stepNum].push(i);
+  });
+
+  // Une étape est "completed" si toutes ses questions ont un answersStatus
+  for (let s = 1; s <= 7; s++) {
+    const qs = stepQuestions[s] || [];
+    const allDone = qs.length > 0 && qs.every(i => APP.answersStatus[`${APP.currentLevel}-${i}`]);
+    const someStarted = qs.some(i => APP.answersStatus[`${APP.currentLevel}-${i}`]);
+    if (allDone) result[s] = 'completed';
+    else if (someStarted) result[s] = 'unlocked';
+    else result[s] = 'unlocked'; // accessible librement (consultation seulement, pas de verrouillage)
+  }
+  return result;
+}
+
+/* Modal détail d'étape — montre les valeurs TROUVÉES par l'élève */
+function openStepDetail(stepNum) {
+  const lvl = LEVELS[APP.currentLevel];
+  if (!lvl || !lvl.stepperLevel) return;
+
+  const overlay = document.getElementById('stepDetailOverlay');
+  const titleEl = document.getElementById('stepDetailTitle');
+  const bodyEl = document.getElementById('stepDetailBody');
+
+  if (stepNum === 7) {
+    // Synthèse — écriture finale
+    titleEl.innerHTML = '🏁 Écriture finale d\'apurement';
+    const synthQ = lvl.questions.find(q => q.synthesis);
+    const synthIdx = lvl.questions.indexOf(synthQ);
+    const synthKey = `${APP.currentLevel}-${synthIdx}`;
+    const synthDone = synthQ && APP.answersStatus[synthKey];
+
+    if (synthDone) {
+      // Si déjà résolue, montrer l'écriture corrigée
+      let rowsHTML = '<table style="width:100%;border-collapse:collapse;font-size:0.84rem;"><thead><tr style="border-bottom:1px solid var(--border);"><th style="text-align:left;padding:6px;font-size:0.72rem;color:var(--text3);text-transform:uppercase;">Cpt</th><th style="text-align:left;padding:6px;font-size:0.72rem;color:var(--text3);text-transform:uppercase;">Libellé</th><th style="text-align:right;padding:6px;font-size:0.72rem;color:var(--text3);text-transform:uppercase;">Débit</th><th style="text-align:right;padding:6px;font-size:0.72rem;color:var(--text3);text-transform:uppercase;">Crédit</th></tr></thead><tbody>';
+      synthQ.expected.forEach(row => {
+        const isCredit = row.side === 'C';
+        const acct = synthQ.accountPool.find(a => a.code === row.code);
+        rowsHTML += `<tr><td style="padding:6px;font-family:'Space Mono',monospace;color:var(--accent);font-weight:700;">${row.code}</td><td style="padding:6px;${isCredit?'padding-left:18px;color:var(--text2);':''}font-size:0.78rem;">${isCredit?'à ':''}${acct ? acct.label : ''}</td><td style="padding:6px;text-align:right;font-family:'Space Mono',monospace;">${!isCredit?formatAmount(row.amount):''}</td><td style="padding:6px;text-align:right;font-family:'Space Mono',monospace;">${isCredit?formatAmount(row.amount):''}</td></tr>`;
+      });
+      rowsHTML += '</tbody></table>';
+      bodyEl.innerHTML = `<div class="step-modal-section">${rowsHTML}</div>`;
+    } else {
+      bodyEl.innerHTML = `<div class="step-modal-section"><p>L'écriture finale d'apurement n'est <b>pas encore résolue</b>.</p><p>Termine d'abord les 6 étapes pour rassembler tous les montants nécessaires. 🚀</p></div>`;
+    }
+  } else {
+    const step = lvl.steps.find(s => s.n === stepNum);
+    if (!step) return;
+    titleEl.innerHTML = `📋 Étape ${stepNum} — ${step.title}`;
+
+    // Récupérer les questions de cette étape ET les valeurs trouvées par l'élève
+    const stepQuestions = lvl.questions
+      .map((q, i) => ({ q, i }))
+      .filter(({ q }) => q.step === stepNum && !q.synthesis);
+
+    let foundValues = '';
+    let anyFound = false;
+    if (stepQuestions.length > 0) {
+      foundValues = '<ul>';
+      stepQuestions.forEach(({ q, i }) => {
+        const key = `${APP.currentLevel}-${i}`;
+        const status = APP.answersStatus[key];
+        const userAns = APP.userAnswers[key];
+        if (q.type === 'calc' && q.recapLabel) {
+          const value = userAns ? userAns.value : null;
+          if (value !== null && value !== undefined) {
+            anyFound = true;
+            foundValues += `<li><span class="lbl">${q.recapLabel}</span><span class="val">${formatAmount(value)} ${q.unit||''}</span></li>`;
+          } else {
+            foundValues += `<li><span class="lbl">${q.recapLabel}</span><span class="val" style="color:var(--text3);">— pas encore trouvé</span></li>`;
+          }
+        } else if (q.type === 'qcm' && status) {
+          anyFound = true;
+          const correctIdx = q.correct;
+          const userIdx = userAns && userAns.optIdx !== undefined ? userAns.optIdx : null;
+          const isCorrect = userIdx === correctIdx;
+          // Extraire le nom du compte de la bonne option (texte court)
+          const correctText = q.options[correctIdx].replace(/<[^>]*>/g, '').substring(0, 50);
+          foundValues += `<li><span class="lbl">Compte choisi</span><span class="val ${isCorrect?'':'shown'}">${correctText}</span></li>`;
+        }
+      });
+      foundValues += '</ul>';
+    }
+
+    bodyEl.innerHTML = `
+      <div class="step-modal-section">
+        <h4>${step.title}</h4>
+        <p>${step.consigne}</p>
+        ${anyFound ? `
+          <div class="step-modal-found">
+            <h5>📜 Tes valeurs trouvées</h5>
+            ${foundValues}
+          </div>
+        ` : `<div style="margin-top:10px;color:var(--text3);font-size:0.84rem;font-style:italic;">Aucune valeur encore trouvée pour cette étape — réponds aux questions de l'étape ${stepNum} pour voir tes résultats apparaître ici.</div>`}
+      </div>
+    `;
+  }
+  overlay.classList.add('show');
+}
+
+function closeStepDetail() {
+  document.getElementById('stepDetailOverlay').classList.remove('show');
+}
+
+/* ============================================================
+   RECAP — Mes réponses précédentes du niveau
+   ============================================================ */
+function renderRecapHTML(lvl) {
+  // Liste des réponses validées de ce niveau (questions calc + qcm avec recapLabel)
+  const items = [];
+  lvl.questions.forEach((q, i) => {
+    const key = `${APP.currentLevel}-${i}`;
+    const status = APP.answersStatus[key];
+    if (!status) return;       // pas encore traité
+    if (i === APP.currentQuestion) return;  // ne pas afficher la question courante
+    const userAns = APP.userAnswers[key];
+    if (q.type === 'calc' && q.recapLabel) {
+      const val = userAns ? userAns.value : q.answer;
+      items.push({
+        label: q.recapLabel,
+        value: formatAmount(val) + (q.unit ? ' ' + q.unit : ''),
+        status: status
+      });
+    } else if (q.type === 'journal') {
+      // Pour journal, montrer le total débit
+      const total = q.rows.filter(r => r.type === 'debit').reduce((s,r) => s + r.amount, 0);
+      items.push({
+        label: `Écriture Q${i+1}`,
+        value: '✍️ saisie',
+        status: status
+      });
+    }
+  });
+
+  if (items.length === 0) return '';
+
+  const isOpen = APP.recapOpen ? 'open' : '';
+  let inner = '<ul>';
+  items.forEach(it => {
+    const stCls = it.status === 'shown' ? 'shown' : '';
+    inner += `<li><span class="q-label">${it.label}</span><span class="q-value ${stCls}">${it.value}</span></li>`;
+  });
+  inner += '</ul>';
+
+  return `
+    <div class="recap-box ${isOpen}" id="recapBox">
+      <button class="recap-toggle" onclick="toggleRecap()">
+        <span>📜 Mes réponses précédentes (${items.length})</span>
+        <span class="arrow">▶</span>
+      </button>
+      <div class="recap-content">${inner}</div>
+    </div>
+  `;
+}
+
+function toggleRecap() {
+  APP.recapOpen = !APP.recapOpen;
+  const box = document.getElementById('recapBox');
+  if (box) box.classList.toggle('open');
+}
+
+/* ============================================================
+   QCM / VRAI-FAUX
+   ============================================================ */
+function renderQCM(q, qIdx) {
+  const body = document.getElementById('qBody');
+  let opts = [];
+  if (q.type === 'vf') {
+    opts = ["Vrai", "Faux"];
+  } else {
+    opts = q.options;
+  }
+  let html = '<div class="options">';
+  opts.forEach((opt, i) => {
+    const letter = String.fromCharCode(65 + i);
+    html += `<button class="option" data-i="${i}" onclick="selectOption(${qIdx}, ${i})">
+      <span class="marker">${letter}</span>
+      <span>${opt}</span>
+    </button>`;
+  });
+  html += '</div>';
+  body.innerHTML = html;
+
+  document.getElementById('qActions').innerHTML = '';
+}
+
+function selectOption(qIdx, optIdx) {
+  const lvl = LEVELS[APP.currentLevel];
+  const q = lvl.questions[qIdx];
+  const correctIdx = q.type === 'vf' ? (q.correct ? 0 : 1) : q.correct;
+  const isCorrect = optIdx === correctIdx;
+
+  // Désactiver toutes les options et marquer
+  const buttons = document.querySelectorAll('.options .option');
+  buttons.forEach(b => {
+    b.disabled = true;
+    const i = parseInt(b.dataset.i);
+    if (i === correctIdx) b.classList.add('correct');
+    if (i === optIdx && !isCorrect) b.classList.add('wrong');
+  });
+
+  // Status & points (1 seule tentative pour QCM/VF)
+  const key = `${APP.currentLevel}-${qIdx}`;
+  APP.attempts[key] = 1;
+  if (isCorrect) {
+    APP.answersStatus[key] = 'first';
+    APP.pointsEarned[key] = q.points || 1;
+    APP.score += q.points || 1;
+    APP.streak += 1;
+  } else {
+    APP.answersStatus[key] = 'shown';
+    APP.pointsEarned[key] = 0;
+    APP.streak = 0;
+  }
+  APP.userAnswers[key] = { optIdx: optIdx, correctIdx: correctIdx, status: APP.answersStatus[key] };
+  refreshHeader();
+
+  // Feedback
+  const fb = document.getElementById('qFeedback');
+  fb.className = 'feedback ' + (isCorrect ? 'correct' : 'wrong');
+  fb.innerHTML = q.feedback || (isCorrect ? 'Bonne réponse !' : 'Ce n\'était pas la bonne réponse.');
+
+  // Action suivante
+  showNextButton(qIdx);
+}
+
+/* ============================================================
+   CALCUL NUMÉRIQUE — avec mini-calculatrice et 2 tentatives
+   ============================================================ */
+function renderCalc(q, qIdx) {
+  const body = document.getElementById('qBody');
+  body.innerHTML = `
+    <div class="input-row">
+      <label>Ta réponse :</label>
+      <div class="num-input-wrap">
+        <input type="text" inputmode="decimal" class="num-input" id="calcInput-${qIdx}"
+          placeholder="Saisis un nombre ou une expression…"
+          oninput="updateCalcPreview(${qIdx})"
+          onkeydown="if(event.key==='Enter')checkCalc(${qIdx})">
+        <span class="suffix-eur">${q.unit || ''}</span>
+      </div>
+    </div>
+    <div class="calc-preview" id="calcPreview-${qIdx}"></div>
+    <div style="font-size:0.78rem;color:var(--text3);margin-top:6px;">
+      💡 Tu peux saisir une simple valeur ou une expression mathématique — l'aperçu s'affiche en direct.
+    </div>
+  `;
+  document.getElementById('qActions').innerHTML = `
+    <button class="btn btn-primary" onclick="checkCalc(${qIdx})">✅ Vérifier</button>
+  `;
+  setTimeout(() => document.getElementById('calcInput-' + qIdx).focus(), 100);
+}
+
+/* Mini-calculatrice : évalue l'expression entrée par l'élève */
+function evalExpression(expr) {
+  if (!expr || !expr.trim()) return null;
+  // Normaliser : virgule → point, gérer × ÷, retirer espaces et €
+  let cleaned = expr.toString().trim()
+    .replace(/€|EUR/gi, '')
+    .replace(/\s+/g, '')
+    .replace(/×/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/,/g, '.')
+    .replace(/%/g, '/100');  // 40% → 40/100
+  // Vérifier qu'il ne reste que des caractères mathématiques sûrs
+  if (!/^[0-9+\-*/().\s]+$/.test(cleaned)) return null;
+  try {
+    // eslint-disable-next-line no-new-func
+    const result = Function('"use strict"; return (' + cleaned + ')')();
+    if (typeof result === 'number' && isFinite(result)) return result;
+    return null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function updateCalcPreview(qIdx) {
+  const input = document.getElementById('calcInput-' + qIdx);
+  const preview = document.getElementById('calcPreview-' + qIdx);
+  const val = input.value;
+  if (!val.trim()) { preview.classList.remove('show'); return; }
+  // Si c'est juste un nombre simple → pas la peine d'afficher
+  if (/^-?\d+([.,]\d+)?$/.test(val.trim())) {
+    preview.classList.remove('show');
+    return;
+  }
+  const result = evalExpression(val);
+  if (result === null) {
+    preview.classList.remove('show');
+    return;
+  }
+  preview.classList.add('show');
+  // Affichage formaté avec virgule décimale
+  const rounded = Math.round(result * 100) / 100;
+  const display = val
+    .replace(/\*/g, ' × ')
+    .replace(/\//g, ' ÷ ');
+  preview.textContent = `${display} = ${formatAmount(rounded)} ${LEVELS[APP.currentLevel].questions[qIdx].unit || ''}`;
+}
+
+function checkCalc(qIdx) {
+  const lvl = LEVELS[APP.currentLevel];
+  const q = lvl.questions[qIdx];
+  const input = document.getElementById('calcInput-' + qIdx);
+  const raw = input.value.trim();
+
+  if (!raw) {
+    input.classList.add('wrong');
+    setTimeout(() => input.classList.remove('wrong'), 600);
+    return;
+  }
+
+  const userVal = evalExpression(raw);
+  if (userVal === null) {
+    input.classList.add('wrong');
+    showFeedback('hint', '⚠️ Expression non valide. Tape un nombre ou une expression simple (ex : <span class="text-mono">1500 + 200</span>).');
+    return;
+  }
+
+  const isCorrect = Math.abs(userVal - q.answer) <= (q.tolerance || 0.02);
+  const key = `${APP.currentLevel}-${qIdx}`;
+  const attempts = APP.attempts[key] || 0;
+
+  if (isCorrect) {
+    input.classList.remove('wrong');
+    input.classList.add('correct');
+    input.disabled = true;
+    APP.attempts[key] = attempts + 1;
+    if (attempts === 0) {
+      // 1er coup
+      APP.answersStatus[key] = 'first';
+      APP.pointsEarned[key] = q.points || 2;
+      APP.score += q.points || 2;
+      APP.streak += 1;
+    } else {
+      // 2e essai
+      APP.answersStatus[key] = 'second';
+      const halfPoints = Math.ceil((q.points || 2) / 2);
+      APP.pointsEarned[key] = halfPoints;
+      APP.score += halfPoints;
+      APP.streak = 0;
+    }
+    APP.userAnswers[key] = { value: userVal, status: APP.answersStatus[key] };
+    refreshHeader();
+    showFeedback('correct', q.feedback || 'Bravo, c\'est exact !');
+    showNextButton(qIdx);
+  } else {
+    APP.attempts[key] = attempts + 1;
+    APP.streak = 0;
+    refreshHeader();
+    if (attempts === 0) {
+      // 1er échec → indice socratique
+      input.classList.add('wrong');
+      showFeedback('hint', q.hint || 'Réessaie en relisant attentivement la consigne.');
+      // Permettre 2e tentative
+      document.getElementById('qActions').innerHTML = `
+        <button class="btn btn-ghost" onclick="showAnswerCalc(${qIdx})">👁 Voir la réponse</button>
+        <button class="btn btn-primary" onclick="checkCalc(${qIdx})">🔁 Réessayer</button>
+      `;
+      setTimeout(() => { input.classList.remove('wrong'); input.focus(); input.select(); }, 800);
+    } else {
+      // 2e échec → réponse montrée
+      showAnswerCalc(qIdx);
+    }
+  }
+}
+
+function showAnswerCalc(qIdx) {
+  const lvl = LEVELS[APP.currentLevel];
+  const q = lvl.questions[qIdx];
+  const input = document.getElementById('calcInput-' + qIdx);
+  input.value = formatAmount(q.answer);
+  input.disabled = true;
+  input.classList.remove('wrong');
+  input.classList.add('wrong');
+
+  const key = `${APP.currentLevel}-${qIdx}`;
+  APP.answersStatus[key] = 'shown';
+  APP.pointsEarned[key] = 0;
+  APP.userAnswers[key] = { value: q.answer, status: 'shown' };
+  APP.streak = 0;
+  refreshHeader();
+
+  showFeedback('wrong', `<b>${formatAmount(q.answer)} ${q.unit||''}</b> &mdash; ${q.feedback || ''}`);
+  showNextButton(qIdx);
+}
+
+/* ============================================================
+   ÉCRITURE COMPTABLE (JOURNAL) — sens fixe, compte à choisir
+   ============================================================ */
+function renderJournal(q, qIdx) {
+  const body = document.getElementById('qBody');
+
+  // Construire les options du select à partir de la pool de comptes
+  let acctOptionsHTML = '<option value="">— Choisir un compte —</option>';
+  if (q.accountPool) {
+    q.accountPool.forEach(a => {
+      acctOptionsHTML += `<option value="${a.code}">${a.code} — ${a.label}</option>`;
+    });
+  }
+
+  let html = `
+    <div style="font-size:0.82rem;color:var(--text2);margin-bottom:10px;">
+      Pour chaque ligne : choisis le <b>compte</b> dans la liste, puis saisis le <b>montant</b> au débit ou au crédit.
+    </div>
+    <table class="journal-table">
+      <thead>
+        <tr>
+          <th>Compte (à choisir)</th>
+          <th class="num-col" style="width:110px;">Débit</th>
+          <th class="num-col" style="width:110px;">Crédit</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+  q.rows.forEach((row, i) => {
+    const isCredit = row.type === 'credit';
+    html += `
+      <tr>
+        <td class="${isCredit ? 'row-credit' : ''}">
+          <select class="acct-select" id="jrn-acct-${qIdx}-${i}" onchange="onJrnAcctChange(${qIdx},${i})">${acctOptionsHTML}</select>
+        </td>
+        <td class="num-col">
+          ${!isCredit ? `<input type="text" inputmode="decimal" class="num-input" data-row="${i}" data-side="debit" id="jrn-${qIdx}-${i}-d" placeholder="0,00" style="width:100%;text-align:right;font-size:0.86rem;padding:6px 10px;" oninput="updateJrnPreview(${qIdx})">` : ''}
+        </td>
+        <td class="num-col">
+          ${isCredit ? `<input type="text" inputmode="decimal" class="num-input" data-row="${i}" data-side="credit" id="jrn-${qIdx}-${i}-c" placeholder="0,00" style="width:100%;text-align:right;font-size:0.86rem;padding:6px 10px;" oninput="updateJrnPreview(${qIdx})">` : ''}
+        </td>
+      </tr>
+    `;
+  });
+  html += `
+      </tbody>
+    </table>
+    <div id="jrnPreview-${qIdx}" style="font-size:0.8rem;color:var(--text2);margin-bottom:10px;display:none;"></div>
+  `;
+  body.innerHTML = html;
+  document.getElementById('qActions').innerHTML = `
+    <button class="btn btn-primary" onclick="checkJournal(${qIdx})">✅ Vérifier l'écriture</button>
+  `;
+}
+
+/* Reset visuel du select quand l'élève change son choix après un essai */
+function onJrnAcctChange(qIdx, i) {
+  const acctEl = document.getElementById(`jrn-acct-${qIdx}-${i}`);
+  if (acctEl) acctEl.classList.remove('correct', 'wrong');
+}
+
+function updateJrnPreview(qIdx) {
+  const lvl = LEVELS[APP.currentLevel];
+  const q = lvl.questions[qIdx];
+  let totalD = 0, totalC = 0;
+  q.rows.forEach((row, i) => {
+    const isCredit = row.type === 'credit';
+    const id = isCredit ? `jrn-${qIdx}-${i}-c` : `jrn-${qIdx}-${i}-d`;
+    const el = document.getElementById(id);
+    if (el && el.value.trim()) {
+      const v = evalExpression(el.value);
+      if (v !== null) {
+        if (isCredit) totalC += v;
+        else totalD += v;
+      }
+    }
+  });
+  const preview = document.getElementById('jrnPreview-' + qIdx);
+  preview.style.display = 'block';
+  const ok = Math.abs(totalD - totalC) < 0.01 && totalD > 0;
+  preview.innerHTML = `
+    Total débit : <b class="text-mono ${ok?'text-accent':''}">${formatAmount(totalD)} €</b>
+    &nbsp;|&nbsp;
+    Total crédit : <b class="text-mono ${ok?'text-accent':''}">${formatAmount(totalC)} €</b>
+    ${ok ? ' <span class="text-accent">✓ Équilibré</span>' : (totalD || totalC) ? ' <span class="text-orange">⚠ Non équilibré</span>' : ''}
+  `;
+}
+
+function checkJournal(qIdx) {
+  const lvl = LEVELS[APP.currentLevel];
+  const q = lvl.questions[qIdx];
+  const tolerance = 0.02;
+  let allCorrect = true;
+  let touched = false;
+  let nbAcctErrors = 0, nbAmountErrors = 0;
+
+  q.rows.forEach((row, i) => {
+    const isCredit = row.type === 'credit';
+    const id = isCredit ? `jrn-${qIdx}-${i}-c` : `jrn-${qIdx}-${i}-d`;
+    const acctId = `jrn-acct-${qIdx}-${i}`;
+    const el = document.getElementById(id);
+    const acctEl = document.getElementById(acctId);
+    if (!el || !acctEl) return;
+
+    const raw = el.value.trim();
+    const code = acctEl.value;
+    if (raw || code) touched = true;
+
+    const userVal = evalExpression(raw);
+    const amountOk = userVal !== null && Math.abs(userVal - row.amount) <= tolerance;
+    const codeOk = code === row.expectedCode;
+
+    // Marquer visuellement chaque cellule selon son statut
+    if (amountOk) {
+      el.classList.remove('wrong');
+      el.classList.add('correct');
+    } else {
+      el.classList.remove('correct');
+      el.classList.add('wrong');
+      nbAmountErrors++;
+    }
+    if (codeOk) {
+      acctEl.classList.remove('wrong');
+      acctEl.classList.add('correct');
+    } else {
+      acctEl.classList.remove('correct');
+      acctEl.classList.add('wrong');
+      nbAcctErrors++;
+    }
+
+    if (!amountOk || !codeOk) allCorrect = false;
+  });
+
+  if (!touched) {
+    showFeedback('hint', '⚠️ Choisis au moins un compte et saisis un montant avant de vérifier.');
+    return;
+  }
+
+  const key = `${APP.currentLevel}-${qIdx}`;
+  const attempts = APP.attempts[key] || 0;
+
+  if (allCorrect) {
+    APP.attempts[key] = attempts + 1;
+    if (attempts === 0) {
+      APP.answersStatus[key] = 'first';
+      APP.pointsEarned[key] = q.points || 2;
+      APP.score += q.points || 2;
+      APP.streak += 1;
+    } else {
+      APP.answersStatus[key] = 'second';
+      const halfPoints = Math.ceil((q.points || 2) / 2);
+      APP.pointsEarned[key] = halfPoints;
+      APP.score += halfPoints;
+      APP.streak = 0;
+    }
+    refreshHeader();
+    // Désactiver les inputs et selects
+    q.rows.forEach((row, i) => {
+      const isCredit = row.type === 'credit';
+      const id = isCredit ? `jrn-${qIdx}-${i}-c` : `jrn-${qIdx}-${i}-d`;
+      const acctId = `jrn-acct-${qIdx}-${i}`;
+      const el = document.getElementById(id);
+      const acctEl = document.getElementById(acctId);
+      if (el) el.disabled = true;
+      if (acctEl) acctEl.disabled = true;
+    });
+    showFeedback('correct', q.feedback || 'Écriture correcte !');
+    showNextButton(qIdx);
+  } else {
+    APP.attempts[key] = attempts + 1;
+    APP.streak = 0;
+    refreshHeader();
+    if (attempts === 0) {
+      // Indice socratique avec diagnostic
+      let diag = '';
+      if (nbAcctErrors > 0) diag += `${nbAcctErrors} compte(s) à revoir. `;
+      if (nbAmountErrors > 0) diag += `${nbAmountErrors} montant(s) à revoir.`;
+      const baseHint = q.hint || 'Vérifie les comptes choisis et les montants saisis.';
+      showFeedback('hint', `⚠️ ${diag.trim()}<br>${baseHint}`);
+      document.getElementById('qActions').innerHTML = `
+        <button class="btn btn-ghost" onclick="showAnswerJournal(${qIdx})">👁 Voir l'écriture</button>
+        <button class="btn btn-primary" onclick="checkJournal(${qIdx})">🔁 Réessayer</button>
+      `;
+    } else {
+      showAnswerJournal(qIdx);
+    }
+  }
+}
+
+function showAnswerJournal(qIdx) {
+  const lvl = LEVELS[APP.currentLevel];
+  const q = lvl.questions[qIdx];
+  q.rows.forEach((row, i) => {
+    const isCredit = row.type === 'credit';
+    const id = isCredit ? `jrn-${qIdx}-${i}-c` : `jrn-${qIdx}-${i}-d`;
+    const acctId = `jrn-acct-${qIdx}-${i}`;
+    const el = document.getElementById(id);
+    const acctEl = document.getElementById(acctId);
+    if (el) {
+      el.value = formatAmount(row.amount);
+      el.disabled = true;
+      el.classList.remove('correct');
+      el.classList.add('wrong');
+    }
+    if (acctEl) {
+      acctEl.value = row.expectedCode;
+      acctEl.disabled = true;
+      acctEl.classList.remove('correct');
+      acctEl.classList.add('wrong');
+    }
+  });
+
+  const key = `${APP.currentLevel}-${qIdx}`;
+  APP.answersStatus[key] = 'shown';
+  APP.pointsEarned[key] = 0;
+  APP.streak = 0;
+  refreshHeader();
+
+  showFeedback('wrong', q.feedback || 'Voici l\'écriture correcte.');
+  showNextButton(qIdx);
+}
+
+/* ============================================================
+   JOURNAL-BLANK — Écriture finale, comptes & sens à choisir
+   ============================================================ */
+function renderJournalBlank(q, qIdx) {
+  const body = document.getElementById('qBody');
+  const numRows = q.numRows || 5;
+
+  // Construire les options du select des comptes
+  let acctOptionsHTML = '<option value="">— compte —</option>';
+  q.accountPool.forEach(a => {
+    acctOptionsHTML += `<option value="${a.code}">${a.code} — ${a.label}</option>`;
+  });
+
+  let html = `
+    <div style="font-size:0.82rem;color:var(--text2);margin-bottom:10px;">
+      Pour chaque ligne : choisis le <b>sens</b> (D/C), le <b>compte</b> et saisis le <b>montant</b>. <i>L'ordre n'a pas d'importance — l'app vérifie la cohérence globale.</i>
+    </div>
+    <table class="jrn-blank-table">
+      <thead>
+        <tr>
+          <th style="width:10px;"></th>
+          <th style="width:90px;">Sens</th>
+          <th class="acct-col">Compte</th>
+          <th class="amount-col" style="width:120px;">Montant</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  for (let i = 0; i < numRows; i++) {
+    html += `
+      <tr id="blank-row-${qIdx}-${i}">
+        <td class="row-status" id="blank-status-${qIdx}-${i}"></td>
+        <td>
+          <div class="side-toggle">
+            <button type="button" data-row="${i}" data-side="D" class="side-btn" onclick="setBlankSide(${qIdx},${i},'D')">D</button>
+            <button type="button" data-row="${i}" data-side="C" class="side-btn" onclick="setBlankSide(${qIdx},${i},'C')">C</button>
+          </div>
+        </td>
+        <td>
+          <select class="acct-select-blank" id="blank-acct-${qIdx}-${i}" onchange="updateBlankPreview(${qIdx})">
+            ${acctOptionsHTML}
+          </select>
+        </td>
+        <td>
+          <input type="text" inputmode="decimal" class="blank-amount" id="blank-amt-${qIdx}-${i}"
+            placeholder="0,00" oninput="updateBlankPreview(${qIdx})">
+        </td>
+      </tr>
+    `;
+  }
+
+  html += `
+      </tbody>
+    </table>
+    <div id="blank-preview-${qIdx}" style="font-size:0.8rem;color:var(--text2);margin-bottom:10px;">
+      Total débit : <b class="text-mono">0,00 €</b> &nbsp;|&nbsp; Total crédit : <b class="text-mono">0,00 €</b>
+    </div>
+  `;
+
+  body.innerHTML = html;
+
+  // Stocker le sens choisi par ligne
+  if (!APP._blankSides) APP._blankSides = {};
+  APP._blankSides[qIdx] = {};
+
+  document.getElementById('qActions').innerHTML = `
+    <button class="btn btn-primary" onclick="checkJournalBlank(${qIdx})">✅ Vérifier l'écriture</button>
+  `;
+}
+
+function setBlankSide(qIdx, rowIdx, side) {
+  if (!APP._blankSides) APP._blankSides = {};
+  if (!APP._blankSides[qIdx]) APP._blankSides[qIdx] = {};
+  APP._blankSides[qIdx][rowIdx] = side;
+  // Visuel : marquer le bouton actif
+  const row = document.getElementById(`blank-row-${qIdx}-${rowIdx}`);
+  if (row) {
+    row.querySelectorAll('.side-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.side === side);
+    });
+  }
+  updateBlankPreview(qIdx);
+}
+
+function updateBlankPreview(qIdx) {
+  const lvl = LEVELS[APP.currentLevel];
+  const q = lvl.questions[qIdx];
+  const numRows = q.numRows || 5;
+  let totalD = 0, totalC = 0;
+  for (let i = 0; i < numRows; i++) {
+    const side = APP._blankSides && APP._blankSides[qIdx] && APP._blankSides[qIdx][i];
+    const amtEl = document.getElementById(`blank-amt-${qIdx}-${i}`);
+    if (!side || !amtEl || !amtEl.value.trim()) continue;
+    const v = evalExpression(amtEl.value);
+    if (v === null) continue;
+    if (side === 'D') totalD += v;
+    else if (side === 'C') totalC += v;
+  }
+  const preview = document.getElementById(`blank-preview-${qIdx}`);
+  if (!preview) return;
+  const ok = Math.abs(totalD - totalC) < 0.01 && totalD > 0;
+  const cls = ok ? 'text-accent' : ((totalD || totalC) ? 'text-orange' : '');
+  preview.innerHTML = `
+    Total débit : <b class="text-mono ${cls}">${formatAmount(totalD)} €</b>
+    &nbsp;|&nbsp;
+    Total crédit : <b class="text-mono ${cls}">${formatAmount(totalC)} €</b>
+    ${ok ? ' <span class="text-accent">✓ Équilibré</span>' : (totalD || totalC) ? ' <span class="text-orange">⚠ Non équilibré</span>' : ''}
+  `;
+}
+
+function checkJournalBlank(qIdx) {
+  const lvl = LEVELS[APP.currentLevel];
+  const q = lvl.questions[qIdx];
+  const numRows = q.numRows || 5;
+  const tolerance = 0.02;
+
+  // Collecter les lignes saisies
+  const userRows = [];
+  for (let i = 0; i < numRows; i++) {
+    const side = APP._blankSides && APP._blankSides[qIdx] && APP._blankSides[qIdx][i];
+    const acctEl = document.getElementById(`blank-acct-${qIdx}-${i}`);
+    const amtEl = document.getElementById(`blank-amt-${qIdx}-${i}`);
+    const code = acctEl ? acctEl.value : '';
+    const raw = amtEl ? amtEl.value.trim() : '';
+    if (side && code && raw) {
+      const v = evalExpression(raw);
+      if (v !== null) {
+        userRows.push({ rowIdx: i, side, code, amount: v });
+      }
+    }
+  }
+
+  // Vérifications préliminaires
+  if (userRows.length === 0) {
+    showFeedback('hint', '⚠️ Saisis au moins une ligne complète (sens + compte + montant) avant de vérifier.');
+    return;
+  }
+
+  const key = `${APP.currentLevel}-${qIdx}`;
+  const attempts = APP.attempts[key] || 0;
+
+  // Construire la liste des lignes attendues (à matcher)
+  const expected = q.expected.map(r => ({ ...r, matched: false }));
+
+  // Marquer chaque ligne utilisateur : trouve un match dans expected ?
+  const userResults = userRows.map(ur => {
+    const match = expected.find(e =>
+      !e.matched && e.side === ur.side && e.code === ur.code &&
+      Math.abs(e.amount - ur.amount) <= tolerance
+    );
+    if (match) match.matched = true;
+    return { ur, ok: !!match };
+  });
+
+  // Compter les résultats
+  const allMatched = expected.every(e => e.matched);
+  const noExtra = userResults.every(r => r.ok);
+  const isPerfect = allMatched && noExtra && userRows.length === expected.length;
+
+  // Marquer visuellement les lignes
+  for (let i = 0; i < numRows; i++) {
+    const row = document.getElementById(`blank-row-${qIdx}-${i}`);
+    const status = document.getElementById(`blank-status-${qIdx}-${i}`);
+    if (!row) continue;
+    row.classList.remove('row-correct', 'row-wrong');
+    if (status) status.textContent = '';
+    const ur = userResults.find(r => r.ur.rowIdx === i);
+    if (ur) {
+      if (ur.ok) {
+        row.classList.add('row-correct');
+        if (status) status.textContent = '✓';
+      } else {
+        row.classList.add('row-wrong');
+        if (status) status.textContent = '✗';
+      }
+    }
+  }
+
+  if (isPerfect) {
+    APP.attempts[key] = attempts + 1;
+    if (attempts === 0) {
+      APP.answersStatus[key] = 'first';
+      APP.pointsEarned[key] = q.points || 5;
+      APP.score += q.points || 5;
+      APP.streak += 1;
+    } else {
+      APP.answersStatus[key] = 'second';
+      const halfPoints = Math.ceil((q.points || 5) / 2);
+      APP.pointsEarned[key] = halfPoints;
+      APP.score += halfPoints;
+      APP.streak = 0;
+    }
+    APP.userAnswers[key] = { status: APP.answersStatus[key], complete: true };
+    refreshHeader();
+
+    // Désactiver les inputs
+    for (let i = 0; i < numRows; i++) {
+      const acctEl = document.getElementById(`blank-acct-${qIdx}-${i}`);
+      const amtEl = document.getElementById(`blank-amt-${qIdx}-${i}`);
+      const row = document.getElementById(`blank-row-${qIdx}-${i}`);
+      if (acctEl) acctEl.disabled = true;
+      if (amtEl) amtEl.disabled = true;
+      if (row) row.querySelectorAll('.side-btn').forEach(b => b.disabled = true);
+    }
+
+    showFeedback('correct', q.feedback || 'Écriture parfaitement équilibrée et correcte !');
+    showNextButton(qIdx);
+  } else {
+    APP.attempts[key] = attempts + 1;
+    APP.streak = 0;
+    refreshHeader();
+
+    if (attempts === 0) {
+      // Indice socratique adapté
+      let hintMsg = q.hint || 'Vérifie le sens, le compte et le montant de chaque ligne.';
+      // Diagnostic plus précis
+      const wrongLines = userResults.filter(r => !r.ok).length;
+      const missing = expected.filter(e => !e.matched).length;
+      if (wrongLines > 0 || missing > 0) {
+        hintMsg = `⚠️ ${wrongLines} ligne(s) erronée(s), ${missing} ligne(s) manquante(s).<br>${hintMsg}`;
+      }
+      showFeedback('hint', hintMsg);
+      document.getElementById('qActions').innerHTML = `
+        <button class="btn btn-ghost" onclick="showAnswerJournalBlank(${qIdx})">👁 Voir l'écriture</button>
+        <button class="btn btn-primary" onclick="checkJournalBlank(${qIdx})">🔁 Réessayer</button>
+      `;
+    } else {
+      showAnswerJournalBlank(qIdx);
+    }
+  }
+}
+
+function showAnswerJournalBlank(qIdx) {
+  const lvl = LEVELS[APP.currentLevel];
+  const q = lvl.questions[qIdx];
+  const numRows = q.numRows || 5;
+
+  // Vider d'abord les sides existants pour ce qIdx
+  APP._blankSides[qIdx] = {};
+
+  // Remplir avec les valeurs attendues (jusqu'à numRows lignes)
+  for (let i = 0; i < numRows; i++) {
+    const exp = q.expected[i];
+    const row = document.getElementById(`blank-row-${qIdx}-${i}`);
+    const acctEl = document.getElementById(`blank-acct-${qIdx}-${i}`);
+    const amtEl = document.getElementById(`blank-amt-${qIdx}-${i}`);
+    const status = document.getElementById(`blank-status-${qIdx}-${i}`);
+    if (row) row.classList.remove('row-correct', 'row-wrong');
+    if (row) row.classList.add('row-wrong');
+    if (status) status.textContent = '';
+    if (exp && acctEl && amtEl) {
+      acctEl.value = exp.code;
+      amtEl.value = formatAmount(exp.amount);
+      APP._blankSides[qIdx][i] = exp.side;
+      // Activer le bouton du sens
+      if (row) {
+        row.querySelectorAll('.side-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.side === exp.side);
+        });
+      }
+    }
+    if (acctEl) acctEl.disabled = true;
+    if (amtEl) amtEl.disabled = true;
+    if (row) row.querySelectorAll('.side-btn').forEach(b => b.disabled = true);
+  }
+  updateBlankPreview(qIdx);
+
+  const key = `${APP.currentLevel}-${qIdx}`;
+  APP.answersStatus[key] = 'shown';
+  APP.pointsEarned[key] = 0;
+  APP.userAnswers[key] = { status: 'shown', complete: true };
+  APP.streak = 0;
+  refreshHeader();
+
+  showFeedback('wrong', q.feedback || 'Voici l\'écriture correcte.');
+  showNextButton(qIdx);
+}
+
+/* ============================================================
+   FEEDBACK & NAVIGATION INTRA-NIVEAU
+   ============================================================ */
+function showFeedback(type, html) {
+  const fb = document.getElementById('qFeedback');
+  fb.className = 'feedback ' + type;
+  fb.innerHTML = html;
+}
+
+function showNextButton(qIdx) {
+  const lvl = LEVELS[APP.currentLevel];
+  const isLast = qIdx >= lvl.questions.length - 1;
+  document.getElementById('qActions').innerHTML = `
+    <button class="btn btn-primary" onclick="${isLast ? 'completeLevel()' : 'nextQuestion()'}">
+      ${isLast ? '🏁 Terminer le niveau ➜' : 'Question suivante ➜'}
+    </button>
+  `;
+}
+
+function nextQuestion() {
+  APP.currentQuestion += 1;
+  renderExercise();
+}
+
+/* ============================================================
+   COMPLETE LEVEL — bilan + envoi tracking
+   ============================================================ */
+function completeLevel() {
+  const levelIdx = APP.currentLevel;
+  const lvl = LEVELS[levelIdx];
+
+  // Anti-doublon tracking : ne pas renvoyer si déjà complété dans cette session
+  let alreadyTracked = APP.completedExercises.includes(levelIdx);
+
+  if (!alreadyTracked) {
+    APP.completedExercises.push(levelIdx);
+  }
+  APP.levelsCompleted.add(levelIdx);
+
+  // Statistiques du niveau
+  let g = 0, o = 0, r = 0;
+  let earned = 0;
+  const totalMax = lvl.questions.reduce((s,q) => s + (q.points||1), 0);
+  for (let q = 0; q < lvl.questions.length; q++) {
+    const key = `${levelIdx}-${q}`;
+    const status = APP.answersStatus[key];
+    if (status === 'first') g++;
+    else if (status === 'second') o++;
+    else if (status === 'shown') r++;
+    earned += APP.pointsEarned[key] || 0;
+  }
+  const pct = totalMax === 0 ? 0 : Math.round((earned/totalMax)*100);
+
+  // Tracking : envoyer au Google Sheet (1x par session)
+  if (!alreadyTracked) {
+    const result = stopExerciseTimer(levelIdx);
+    if (result) {
+      const niveauName = `${(levelIdx+1).toString().padStart(2,'0')} — ${lvl.title}`;
+      sendResult(niveauName, earned, totalMax, result.temps);
+    }
+  }
+
+  // Affichage du bilan de niveau
+  showLevelBilan(levelIdx, g, o, r, earned, totalMax, pct);
+}
+
+function showLevelBilan(levelIdx, g, o, r, earned, totalMax, pct) {
+  const lvl = LEVELS[levelIdx];
+  let medal = '🥉';
+  let grade = 'D';
+  let msg = 'Tu peux retravailler ce chapitre — relis la théorie en haut.';
+  if (pct >= 85) { medal = '🏆'; grade = 'A'; msg = 'Excellent ! Tu maîtrises ce chapitre.'; }
+  else if (pct >= 65) { medal = '🥇'; grade = 'B'; msg = 'Très bien ! Quelques détails à consolider.'; }
+  else if (pct >= 45) { medal = '🥈'; grade = 'C'; msg = 'Satisfaisant. Reprends les questions ratées si tu peux.'; }
+
+  const isLast = levelIdx === LEVELS.length - 1;
+  const allDone = APP.levelsCompleted.size === LEVELS.length;
+
+  const container = document.getElementById('exerciseContent');
+  container.innerHTML = `
+    <div class="card">
+      <div class="exo-title">${lvl.icon} Niveau terminé — ${lvl.title}</div>
+      <div class="exo-subtitle">Voici ton bilan détaillé.</div>
+
+      <div class="medal-display">
+        <div class="medal-emoji">${medal}</div>
+        <div class="grade-badge grade-${grade}">${grade} — ${pct}%</div>
+        <div class="final-grade-msg" style="margin-top:8px;">${msg}</div>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item"><span class="dot green"></span>Du 1er coup</span>
+        <span class="legend-item"><span class="dot orange"></span>Au 2e essai</span>
+        <span class="legend-item"><span class="dot red"></span>Réponse montrée</span>
+      </div>
+
+      <div class="bilan-grid">
+        <div class="bilan-cell green">
+          <div class="icon">✅</div>
+          <div class="num">${g}</div>
+          <div class="lbl">Du 1er coup</div>
+        </div>
+        <div class="bilan-cell orange">
+          <div class="icon">🔄</div>
+          <div class="num">${o}</div>
+          <div class="lbl">Au 2e essai</div>
+        </div>
+        <div class="bilan-cell red">
+          <div class="icon">👁</div>
+          <div class="num">${r}</div>
+          <div class="lbl">Montrées</div>
+        </div>
+      </div>
+
+      <div style="text-align:center;font-size:0.95rem;color:var(--text2);margin:14px 0;">
+        Score : <b class="text-accent">${earned}</b> / ${totalMax} pts
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="goToHub()">🏠 Hub des niveaux</button>
+        ${!isLast ? `<button class="btn btn-primary" onclick="goToExercise(${levelIdx+1})">Niveau suivant ➜</button>` : ''}
+        ${allDone ? `<button class="btn btn-primary" onclick="showFinalScreen()">🏁 Bilan final</button>` : ''}
+      </div>
+    </div>
+  `;
+
+  if (pct >= 70) launchConfetti();
+  updateProgressBar();
+}
+
+/* ============================================================
+   BILAN FINAL
+   ============================================================ */
+function showFinalScreen() {
+  let totalG = 0, totalO = 0, totalR = 0;
+  let totalEarned = 0, totalMax = 0;
+  const recapRows = [];
+
+  for (let l = 0; l < LEVELS.length; l++) {
+    const lvl = LEVELS[l];
+    let g = 0, o = 0, r = 0, earned = 0;
+    const lvlMax = lvl.questions.reduce((s,q) => s + (q.points||1), 0);
+    for (let q = 0; q < lvl.questions.length; q++) {
+      const key = `${l}-${q}`;
+      const st = APP.answersStatus[key];
+      if (st === 'first') g++;
+      else if (st === 'second') o++;
+      else if (st === 'shown') r++;
+      earned += APP.pointsEarned[key] || 0;
+    }
+    totalG += g; totalO += o; totalR += r;
+    totalEarned += earned; totalMax += lvlMax;
+    const lvlPct = lvlMax === 0 ? 0 : Math.round((earned/lvlMax)*100);
+    let lvlStatus = '🥉';
+    if (lvlPct >= 85) lvlStatus = '🏆';
+    else if (lvlPct >= 65) lvlStatus = '🥇';
+    else if (lvlPct >= 45) lvlStatus = '🥈';
+    recapRows.push({
+      title: `${lvl.icon} ${lvl.title}`,
+      score: earned + '/' + lvlMax,
+      pct: lvlPct,
+      status: lvlStatus
+    });
+  }
+
+  const totalQuestions = totalG + totalO + totalR;
+  const pctFirst = totalQuestions === 0 ? 0 : Math.round((totalG/totalQuestions)*100);
+  let medal = '🥉', grade = 'D', msg = '';
+  if (pctFirst >= 85) {
+    medal = '🏆'; grade = 'A';
+    msg = 'Excellent ! Tu maîtrises pleinement les réductions de valeur — théorie, immobilisations, stocks et créances. Tu peux affronter sereinement n\'importe quel cas pratique. 🎓';
+  } else if (pctFirst >= 65) {
+    medal = '🥇'; grade = 'B';
+    msg = 'Très bien ! Quelques détails à consolider, notamment sur les calculs HTVA et la clôture avec TVA. Continue comme ça.';
+  } else if (pctFirst >= 45) {
+    medal = '🥈'; grade = 'C';
+    msg = 'Satisfaisant. Reprends les niveaux où tu as eu plus de 🔄 et 👁 — surtout les RDV sur créances et la clôture, qui sont les plus complexes.';
+  } else {
+    msg = 'Le chapitre n\'est pas encore acquis. Reprends à zéro la théorie de chaque niveau (en haut), puis recommence les exercices. C\'est un sujet exigeant — c\'est normal d\'y revenir plusieurs fois.';
+  }
+
+  document.getElementById('finalGreen').textContent = totalG;
+  document.getElementById('finalOrange').textContent = totalO;
+  document.getElementById('finalRed').textContent = totalR;
+  document.getElementById('medalDisplay').innerHTML = `
+    <div class="medal-emoji">${medal}</div>
+    <div class="grade-badge grade-${grade}" style="margin-top:8px;">${grade} — ${pctFirst}% au 1er coup</div>
+    <div style="font-size:0.86rem;color:var(--text3);margin-top:6px;">
+      Score total : <b class="text-accent">${totalEarned}</b> / ${totalMax} pts
+    </div>
+  `;
+  document.getElementById('finalGradeMsg').innerHTML = msg;
+
+  let tbody = '';
+  recapRows.forEach(r => {
+    const pctC = r.pct >= 80 ? 'text-accent' : r.pct >= 50 ? 'text-orange' : 'text-error';
+    tbody += `
+      <tr>
+        <td>${r.title}</td>
+        <td class="text-mono">${r.score}</td>
+        <td class="pct-cell ${pctC}">${r.pct}%</td>
+        <td>${r.status}</td>
+      </tr>
+    `;
+  });
+  document.getElementById('recapTbody').innerHTML = tbody;
+
+  showScreen('screen-final');
+
+  if (pctFirst >= 70) launchConfetti();
+}
+
+/* ============================================================
+   HEADER REFRESH
+   ============================================================ */
+function refreshHeader() {
+  document.getElementById('scoreDisplay').textContent = APP.score;
+  document.getElementById('streakDisplay').textContent = APP.streak;
+}
+
+function refreshUserDisplay() {
+  if (APP.email) {
+    document.getElementById('userInfoHome').style.display = 'block';
+    document.getElementById('userEmailDisplay').textContent = APP.email;
+    document.getElementById('userClasseDisplay').textContent = APP.classe || '—';
+  }
+  updateProgressBar();
+}
+
+/* ============================================================
+   FORMAT AMOUNTS — fr-BE (espace milliers, virgule décimale)
+   ============================================================ */
+function formatAmount(num) {
+  if (num === null || num === undefined || isNaN(num)) return '—';
+  const rounded = Math.round(num * 100) / 100;
+  const parts = rounded.toFixed(2).split('.');
+  // Espaces tous les 3 chiffres (depuis la droite)
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return parts[0] + ',' + parts[1];
+}
+
+/* ============================================================
+   CONFETTIS (CSS canvas-free)
+   ============================================================ */
+function launchConfetti() {
+  const canvas = document.getElementById('confettiCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ['#22d68a','#ff8a3d','#ffd166','#9b6bff','#6effc0','#ffffff'];
+  const pieces = [];
+  for (let i = 0; i < 120; i++) {
+    pieces.push({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * 100,
+      vx: (Math.random() - 0.5) * 4,
+      vy: 2 + Math.random() * 4,
+      size: 5 + Math.random() * 6,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.2,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      shape: Math.random() > 0.5 ? 'sq' : 'rect'
+    });
+  }
+  const start = Date.now();
+  function frame() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.05; // gravité
+      p.rot += p.vrot;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.shape === 'sq') {
+        ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+      } else {
+        ctx.fillRect(-p.size/2, -p.size/4, p.size, p.size/2);
+      }
+      ctx.restore();
+    });
+    if (Date.now() - start < 3500) {
+      requestAnimationFrame(frame);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+  frame();
+}
+
+/* ============================================================
+   ============================================================
+                          TRACKING
+   ============================================================
+   ============================================================ */
+
+/* ===== Modal Email ===== */
+function showEmailModal() {
+  const overlay = document.getElementById('emailOverlay');
+  overlay.classList.add('show');
+  const input = document.getElementById('emailInput');
+  const saved = localStorage.getItem('student_email');
+  if (saved) input.value = saved;
+  input.focus();
+  document.getElementById('emailError').textContent = '';
+}
+
+function validateEmail() {
+  const input = document.getElementById('emailInput');
+  const btn = document.getElementById('emailBtn');
+  const errDiv = document.getElementById('emailError');
+  const email = input.value.trim().toLowerCase();
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errDiv.textContent = '⚠️ Entre une adresse email valide.';
+    input.style.borderColor = 'var(--error)';
+    return;
+  }
+
+  btn.textContent = '⏳ Vérification…';
+  btn.disabled = true;
+  errDiv.textContent = '';
+  input.style.borderColor = '';
+
+  const cbName = '_emailCb_' + Date.now();
+  const timeout = setTimeout(() => {
+    delete window[cbName];
+    const s = document.getElementById(cbName);
+    if (s) s.remove();
+    errDiv.textContent = '⚠️ Connexion impossible. Vérifie ta connexion internet.';
+    btn.textContent = '✅ Vérifier et commencer';
+    btn.disabled = false;
+  }, 10000);
+
+  window[cbName] = function(resp) {
+    clearTimeout(timeout);
+    delete window[cbName];
+    const s = document.getElementById(cbName);
+    if (s) s.remove();
+    btn.textContent = '✅ Vérifier et commencer';
+    btn.disabled = false;
+
+    if (resp && resp.found) {
+      const oldEmail = localStorage.getItem('student_email');
+      localStorage.setItem('student_email', email);
+      localStorage.setItem('student_classe', resp.classe || '');
+      APP.email = email;
+      APP.classe = resp.classe || '';
+
+      if (oldEmail && oldEmail !== email) {
+        resetProgression();
+      }
+
+      TRACKING.sessionId = new Date().toISOString();
+      document.getElementById('emailOverlay').classList.remove('show');
+      startGlobalTimer();
+      refreshUserDisplay();
+    } else {
+      errDiv.textContent = "⚠️ Cette adresse email n'est pas enregistrée. Vérifie l'orthographe ou demande à ton professeur de t'ajouter à la liste.";
+      input.style.borderColor = 'var(--error)';
+    }
+  };
+
+  const s = document.createElement('script');
+  s.id = cbName;
+  s.src = `${TRACKING.scriptUrl}?action=check_email&email=${encodeURIComponent(email)}&callback=${cbName}`;
+  s.onerror = () => {
+    clearTimeout(timeout);
+    delete window[cbName];
+    s.remove();
+    errDiv.textContent = '⚠️ Erreur de connexion au serveur.';
+    btn.textContent = '✅ Vérifier et commencer';
+    btn.disabled = false;
+  };
+  document.body.appendChild(s);
+}
+
+/* ===== Reset progression (changement d'élève) ===== */
+function resetProgression() {
+  APP.score = 0;
+  APP.streak = 0;
+  APP.attempts = {};
+  APP.answersStatus = {};
+  APP.pointsEarned = {};
+  APP.userAnswers = {};
+  APP.recapOpen = false;
+  APP.levelsCompleted = new Set();
+  APP.completedExercises = [];
+  APP.exerciseTimes = {};
+  APP.exerciseScores = {};
+  APP.scoreBeforeExercise = 0;
+  refreshHeader();
+  console.log('[TRACKING] Progression réinitialisée (nouvel élève).');
+}
+
+/* ===== Chrono global visible ===== */
+function startGlobalTimer() {
+  APP.globalTimerStart = Date.now();
+  const el = document.getElementById('globalTimer');
+  if (el) el.style.display = 'inline';
+  APP.globalTimerInterval = setInterval(updateTimerDisplay, 1000);
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('globalTimer');
+  if (!el || !APP.globalTimerStart) return;
+  const elapsed = Math.floor((Date.now() - APP.globalTimerStart) / 1000);
+  el.textContent = '⏱️ ' + String(Math.floor(elapsed/60)).padStart(2,'0') + ':' + String(elapsed%60).padStart(2,'0');
+}
+
+/* ===== Chrono par exercice ===== */
+function startExerciseTimer(exIdx) {
+  APP.exerciseStartTime = Date.now();
+  APP.scoreBeforeExercise = APP.score || 0;
+}
+
+function stopExerciseTimer(exIdx) {
+  if (!APP.exerciseStartTime) return null;
+  const tempsSec = Math.round((Date.now() - APP.exerciseStartTime) / 1000);
+  APP.exerciseTimes[exIdx] = tempsSec;
+  APP.exerciseStartTime = null;
+  const deltaPoints = (APP.score || 0) - APP.scoreBeforeExercise;
+  APP.exerciseScores[exIdx] = deltaPoints;
+  return { points: deltaPoints, temps: tempsSec };
+}
+
+/* ===== Envoi des résultats ===== */
+function sendResult(niveau, points, pointsMax, temps) {
+  if (!APP.email) return;
+  const payload = {
+    email: APP.email,
+    classe: APP.classe,
+    app: TRACKING.appName,
+    niveau: niveau,
+    points: points,
+    pointsMax: pointsMax,
+    temps: temps,
+    totalNiveaux: TRACKING.totalNiveaux,
+    sessionId: TRACKING.sessionId
+  };
+  console.log('[TRACKING] Envoi:', payload);
+  fetch(TRACKING.scriptUrl, {
+    method: "POST", mode: "no-cors",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify(payload)
+  }).catch(err => console.warn('[TRACKING] Erreur:', err));
+}
+
+/* ============================================================
+   MODAL CLASSEMENT
+   ============================================================ */
+let currentLBTab = 'app';
+
+function openLB(tab) {
+  if (!APP.email) {
+    showEmailModal();
+    return;
+  }
+  document.getElementById('lbOverlay').classList.add('show');
+  switchLBTab(tab || 'app');
+}
+
+function closeLB() {
+  document.getElementById('lbOverlay').classList.remove('show');
+}
+
+function switchLBTab(tab) {
+  currentLBTab = tab;
+  const btnApp = document.getElementById('lbTabApp');
+  const btnGlobal = document.getElementById('lbTabGlobal');
+  const title = document.getElementById('lbTitle');
+  const classeStr = APP.classe ? ` (${APP.classe})` : '';
+  if (tab === 'app') {
+    btnApp.style.background = 'var(--accent)'; btnApp.style.color = '#0a1310';
+    btnGlobal.style.background = 'transparent'; btnGlobal.style.color = 'var(--orange)';
+    title.textContent = `🏆 Classement — ${TRACKING.appName}${classeStr}`;
+  } else {
+    btnGlobal.style.background = 'var(--orange)'; btnGlobal.style.color = '#1a0d05';
+    btnApp.style.background = 'transparent'; btnApp.style.color = 'var(--accent)';
+    title.textContent = `🌍 Classement général${classeStr}`;
+  }
+  fetchLeaderboard(tab);
+}
+
+function fetchLeaderboard(tab) {
+  const content = document.getElementById('lbContent');
+  content.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text2);">⏳ Chargement…</div>';
+
+  const action = tab === 'app' ? 'leaderboard_app' : 'leaderboard_global';
+  const cbName = '_lbCb_' + Date.now();
+
+  const timeout = setTimeout(() => {
+    delete window[cbName]; const s = document.getElementById(cbName); if(s)s.remove();
+    content.innerHTML = '<div style="text-align:center;padding:40px;"><div style="color:var(--error);margin-bottom:12px;">⚠️ Connexion impossible</div><button onclick="fetchLeaderboard(\''+tab+'\')" class="btn btn-ghost">Réessayer</button></div>';
+  }, 10000);
+
+  window[cbName] = function(resp) {
+    clearTimeout(timeout); delete window[cbName];
+    const s = document.getElementById(cbName); if(s)s.remove();
+    const lbData = resp && (resp.leaderboard || resp.data);
+    if (!lbData || lbData.length === 0) {
+      content.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text2);">🏁 Aucun résultat pour le moment</div>';
+      return;
+    }
+    renderLeaderboard(lbData, tab);
+  };
+
+  let url = `${TRACKING.scriptUrl}?action=${action}&callback=${cbName}&mode=last`;
+  if (tab === 'app') url += `&app=${encodeURIComponent(TRACKING.appName)}`;
+  if (APP.classe) url += `&classe=${encodeURIComponent(APP.classe)}`;
+  const s = document.createElement('script');
+  s.id = cbName; s.src = url;
+  s.onerror = () => { clearTimeout(timeout); delete window[cbName]; s.remove(); content.innerHTML = '<div style="text-align:center;padding:40px;color:var(--error);">⚠️ Erreur de connexion</div>'; };
+  document.body.appendChild(s);
+}
+
+function renderLeaderboard(data, tab) {
+  const content = document.getElementById('lbContent');
+  const myEmail = (APP.email || '').toLowerCase();
+
+  // Classement général : trier par pourcentage côté client (plus équitable)
+  if (tab === 'global' && data.length > 0) {
+    data = data.slice().sort((a, b) => {
+      const pctA = a.pct || 0;
+      const pctB = b.pct || 0;
+      if (pctB !== pctA) return pctB - pctA;
+      return (a.totalTemps || 0) - (b.totalTemps || 0);
+    });
+    data.forEach((entry, i) => { entry.rang = i + 1; });
+  }
+
+  const me = data.find(r => r.email === myEmail);
+  let html = '';
+
+  // Encart personnel
+  if (me) {
+    const pct = me.pct != null ? me.pct : (me.pourcentage != null ? me.pourcentage : 0);
+    const count = tab === 'app' ? (me.niveauxCompletes||me.niveaux||0) : (me.appsCompletes||me.apps||0);
+    const total = tab === 'app' ? (me.totalNiveaux||0) : (me.totalPossibleNiveaux||0);
+    const label = tab === 'app' ? 'niveaux' : 'apps';
+    const prog = total > 0 ? count+'/'+total+' '+label : count+' '+label;
+    const pctC = pct>=80?'var(--accent)':pct>=50?'var(--orange)':'var(--error)';
+    html += `<div style="background:rgba(34,214,138,0.08);border:1px solid rgba(34,214,138,0.3);border-radius:12px;padding:14px;margin-bottom:14px;display:flex;justify-content:space-around;text-align:center;flex-wrap:wrap;gap:8px;">
+      <div><div style="font-size:1.2rem;font-weight:800;color:var(--accent);">#${me.rang}</div><div style="font-size:0.68rem;color:var(--text2);">RANG</div></div>
+      <div><div style="font-size:1.2rem;font-weight:800;">${me.totalPoints}</div><div style="font-size:0.68rem;color:var(--text2);">POINTS</div></div>
+      <div><div style="font-size:1.2rem;font-weight:800;color:${pctC};">${pct}%</div><div style="font-size:0.68rem;color:var(--text2);">RÉUSSITE</div></div>
+      <div><div style="font-size:1.05rem;font-weight:800;color:var(--text2);">${prog}</div><div style="font-size:0.68rem;color:var(--text2);">PROGRESSION</div></div>
+    </div>`;
+  }
+
+  // Tableau
+  const medals = ['🥇','🥈','🥉'];
+  html += '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.84rem;min-width:380px;"><tr style="border-bottom:1px solid var(--border);"><th style="text-align:left;padding:8px 4px;color:var(--text2);font-size:0.7rem;">#</th><th style="text-align:left;padding:8px 4px;color:var(--text2);font-size:0.7rem;">Élève</th><th style="text-align:right;padding:8px 4px;color:var(--text2);font-size:0.7rem;">Pts</th><th style="text-align:right;padding:8px 4px;color:var(--text2);font-size:0.7rem;">%</th><th style="text-align:right;padding:8px 4px;color:var(--text2);font-size:0.7rem;">Temps</th></tr>';
+
+  data.forEach(row => {
+    const r = row.rang||0;
+    const name = row.email.split('@')[0].split(/[._-]/).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+    const pct = row.pct!=null?row.pct:(row.pourcentage!=null?row.pourcentage:0);
+    const temps = row.totalTemps||row.totalTime||0;
+    const isMe = row.email===myEmail;
+    const pctC = pct>=80?'var(--accent)':pct>=50?'var(--orange)':'var(--error)';
+    let tStr='—'; if(temps>0){const m=Math.floor(temps/60),s=temps%60;tStr=m>0?m+'m'+String(s).padStart(2,'0')+'s':s+'s';}
+    html += `<tr style="border-bottom:1px solid rgba(255,255,255,0.03);background:${isMe?'rgba(34,214,138,0.08)':'transparent'};"><td style="padding:8px 4px;font-weight:700;">${r<=3?medals[r-1]:r}</td><td style="padding:8px 4px;${isMe?'font-weight:800;color:var(--accent);':''}">${name}</td><td style="padding:8px 4px;text-align:right;font-weight:700;color:var(--accent);">${row.totalPoints}</td><td style="padding:8px 4px;text-align:right;font-weight:700;color:${pctC};">${pct}%</td><td style="padding:8px 4px;text-align:right;color:var(--text2);font-family:'Space Mono',monospace;font-size:0.76rem;">${tStr}</td></tr>`;
+  });
+  html += '</table></div>';
+  content.innerHTML = html;
+}
+
+/* ============================================================
+   REJOUER (génère une nouvelle session)
+   ============================================================ */
+function restartGame() {
+  TRACKING.sessionId = new Date().toISOString();
+  resetProgression();
+  goToHome();
+}
+
+</script>
+</body>
+</html>
